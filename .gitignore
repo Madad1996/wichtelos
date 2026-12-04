@@ -91,3 +91,10 @@ std-port/probe/target/
 /assets/wallpapers/*-local.png
 /assets/wallpapers/*-local.jpg
 /assets/wallpapers/*-local.jpeg
+
+# Token-/Credential-Stores (nie committen — auch wenn sie meist ausserhalb liegen)
+.gh_token
+.gh-token
+.git-credentials
+.netrc
+*.netrc
