@@ -1,0 +1,24 @@
+[package]
+name = "rkos-proc"
+version = "0.1.0"
+edition = "2021"
+description = "Process layer of the rkos Linux compatibility: process table, cooperative scheduler, signals, fork/clone, execve and wait4"
+
+# Standalone build like the other platform crates: the root workspace only owns
+# crates/common. There is deliberately **no** `.cargo/config.toml` here so the
+# host test suite (`cargo test`) runs on the host target; the kernel links this
+# crate for `aarch64-unknown-none` through its own configuration.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-linux-abi = { path = "../linux-abi" }
+
+# Test-only: the integration tests build a real ustar initramfs with the same
+# crate the kernel uses, so `/init` and the app programmes in
+# `tests/init.rs` are loaded from the real archive format. The kernel build of
+# `rkos-proc` still depends on `rkos-linux-abi` only.
+[dev-dependencies]
+rkos-initramfs = { path = "../initramfs" }

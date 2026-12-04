@@ -1,0 +1,20 @@
+[package]
+name = "rkos-arch"
+version = "0.1.0"
+edition = "2021"
+description = "AArch64 CPU layer: exception level, DAIF, generic timer, FDT, exception vectors"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-common = { path = "../common" }
+rkos-log = { path = "../log" }
+
+[features]
+default = []
+# Use the EL1 physical timer (CNTP, PPI 30). HVF/Apple Virtualization forbids
+# CNTP at EL1, so the default is the virtual timer (CNTV, PPI 27).
+timer-physical = []

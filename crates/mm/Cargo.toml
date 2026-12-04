@@ -1,0 +1,15 @@
+[package]
+name = "rkos-mm"
+version = "0.1.0"
+edition = "2021"
+description = "Memory management: 4-level page tables, identity + high-half map, kernel heap"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-common = { path = "../common" }
+rkos-arch = { path = "../arch" }
+rkos-log = { path = "../log" }

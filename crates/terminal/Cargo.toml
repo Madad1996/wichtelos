@@ -1,0 +1,20 @@
+[package]
+name = "rkos-terminal"
+version = "0.1.0"
+edition = "2021"
+description = "Platform-independent terminal: line editor, shell, commands, RAMFS"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+# Surface-client text IO for the process terminal (Daedalus); pulls in the
+# userland graphics/surface crates only when enabled.
+surface = ["dep:rkos-gfx", "dep:rkos-surface-client"]
+
+[dependencies]
+rkos-pkg = { path = "../pkg" }
+rkos-gfx = { path = "../gfx", optional = true }
+rkos-surface-client = { path = "../surface-client", optional = true }
+

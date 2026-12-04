@@ -1,0 +1,16 @@
+[package]
+name = "rkos-fs-pal-dev"
+version = "0.1.0"
+edition = "2021"
+description = "Host test harness for the rkos std fs PAL (sys/pal/rkos/fs)"
+
+# Standalone workspace: `cargo test` runs the PAL on x86_64 against the
+# `rkos-sys` mock; the same source files are copied to
+# `std-port/patches/std/sys/pal/rkos/fs/` by `scripts/build-std.sh`.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-sys = { path = "../../crates/rkos-sys" }

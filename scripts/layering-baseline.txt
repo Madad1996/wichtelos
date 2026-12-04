@@ -1,0 +1,2 @@
+# Known layering violations during the migration (docs/STRUCTURE.md Phase A/A2).
+# Target: empty. New violations outside this file fail the gate.

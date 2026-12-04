@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["crates/common"]
+exclude = ["crates/terminal", "crates/bootloader", "crates/kernel/kernel", "crates/kernel/kernel-boot"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

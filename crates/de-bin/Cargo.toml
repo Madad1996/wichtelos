@@ -1,0 +1,38 @@
+[package]
+name = "rkos-de-bin"
+version = "0.1.0"
+edition = "2021"
+description = "rkos desktop as a userland process (Phase C): /dev/fb0 + mmap, /dev/input0, clock_gettime, VFS settings"
+
+# Standalone workspace like the other rkos crates: the host build tests the
+# process loop, the aarch64 build produces the freestanding `de.elf` image.
+[workspace]
+
+[lib]
+name = "rkos_de_bin"
+path = "src/lib.rs"
+
+[[bin]]
+name = "de"
+path = "src/main.rs"
+required-features = ["sys"]
+
+[features]
+# Only the freestanding target binary needs the raw syscall glue.
+sys = ["dep:rkos-abi", "dep:rkos-linux-abi"]
+
+[dev-dependencies]
+# Host-only PNG encoder for wallpaper read/decode tests.
+png = "0.17"
+
+[dependencies]
+rkos-config = { path = "../config" }
+rkos-audio = { path = "../audio" }
+rkos-de = { path = "../de" }
+rkos-gfx = { path = "../gfx" }
+rkos-image = { path = "../image" }
+rkos-abi = { path = "../abi", optional = true }
+rkos-linux-abi = { path = "../linux-abi", optional = true }
+rkos-log = { path = "../log" }
+rkos-surface = { path = "../surface" }
+rkos-terminal = { path = "../terminal" }

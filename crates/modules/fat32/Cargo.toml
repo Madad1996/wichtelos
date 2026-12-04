@@ -1,0 +1,19 @@
+[package]
+name = "rkos-fs-fat32"
+version = "0.1.0"
+edition = "2021"
+description = "FAT32 read/write filesystem module (fat32.ko) for rkos"
+
+# Standalone workspace: host tests run with `cargo test`, the module build
+# emits an aarch64 relocatable object via build-module.sh.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[target.'cfg(target_os = "none")'.dependencies]
+rkos-module-abi = { path = "../../module-abi" }
+
+[profile.release]
+panic = "abort"

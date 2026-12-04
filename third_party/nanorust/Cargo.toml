@@ -1,0 +1,40 @@
+[package]
+name = "nanorust"
+version = "0.1.0"
+edition = "2021"
+authors = ["Supakornn <email@supakorn.info>"]
+description = "A terminal-based text editor written in Rust, inspired by GNU nano"
+readme = "README.md"
+homepage = "https://github.com/Supakornn/nanorust"
+repository = "https://github.com/Supakornn/nanorust"
+license = "MIT"
+keywords = ["editor", "terminal", "nano", "text-editor", "tui"]
+categories = ["command-line-utilities", "text-editors"]
+
+[dependencies]
+# Terminal handling
+termion = "4.0"
+crossterm = "0.28"
+
+# Text processing
+unicode-width = "0.2"
+
+# Syntax highlighting
+syntect = "5.2"
+
+# Command-line parsing
+clap = { version = "4.5", features = ["derive"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "2.0"
+
+# Regex
+regex = "1.11"
+
+# Signal handling
+nix = { version = "0.29", features = ["signal"] }
+signal-hook = "0.3"
+
+[dev-dependencies]
+tempfile = "3.14"

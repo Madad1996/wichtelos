@@ -1,0 +1,40 @@
+[package]
+name = "rkos-kernel-boot"
+version = "0.1.0"
+edition = "2021"
+description = "Bare-metal boot entry + linker layout for the rkos kernel (AArch64)"
+
+[workspace]
+
+[[bin]]
+name = "rkos-kernel"
+path = "src/main.rs"
+
+[dependencies]
+rkos-kernel-core = { path = "../kernel" }
+
+[features]
+default = []
+linux-abi = ["rkos-kernel-core/linux-abi"]
+fd-trace = ["rkos-kernel-core/fd-trace"]
+fbcon-terminal = ["rkos-kernel-core/fbcon-terminal"]
+gop-only = ["rkos-kernel-core/gop-only"]
+gop-bartest = ["rkos-kernel-core/gop-bartest"]
+selftest-exception = ["rkos-kernel-core/selftest-exception"]
+selftest-mmu = ["rkos-kernel-core/selftest-mmu"]
+selftest-bootinfo = ["rkos-kernel-core/selftest-bootinfo"]
+selftest-oom = ["rkos-kernel-core/selftest-oom"]
+disk-selftest = ["rkos-kernel-core/disk-selftest"]
+blk-selftest = ["rkos-kernel-core/blk-selftest"]
+net-selftest = ["rkos-kernel-core/net-selftest"]
+watchdog-selftest = ["rkos-kernel-core/watchdog-selftest"]
+sound-selftest = ["rkos-kernel-core/sound-selftest"]
+usb-selftest = ["rkos-kernel-core/usb-selftest"]
+timer-physical = ["rkos-kernel-core/timer-physical"]
+splash-hold = ["rkos-kernel-core/splash-hold"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

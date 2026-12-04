@@ -1,0 +1,19 @@
+[package]
+name = "rkos-vfs"
+version = "0.1.0"
+edition = "2021"
+description = "Unified VFS for rkos: RKPK package+overlay, tmpfs, module FS, devfs, tty and the file-descriptor table"
+
+# Standalone workspace: `cargo test` in this directory runs on the host (no
+# target or `.cargo/config.toml` is needed) while the library stays `no_std`.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-linux-abi = { path = "../linux-abi" }
+rkos-terminal = { path = "../terminal" }
+rkos-log = { path = "../log" }
+rkos-module-abi = { path = "../module-abi" }
+rkos-pkg = { path = "../pkg" }

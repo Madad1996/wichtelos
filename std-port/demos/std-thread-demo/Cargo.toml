@@ -1,0 +1,11 @@
+[package]
+name = "std-thread-demo"
+version = "0.1.0"
+edition = "2021"
+description = "Rust-std threads/sync/TLS proof for rkos: 2 threads, Arc<Mutex<u32>>, 2000 increments"
+
+[workspace]
+
+[[bin]]
+name = "thread-demo"
+path = "src/main.rs"

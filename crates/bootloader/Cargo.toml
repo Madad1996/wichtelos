@@ -1,0 +1,31 @@
+[package]
+name = "rkos-bootloader"
+version = "0.1.0"
+edition = "2021"
+resolver = "2"
+
+[[bin]]
+name = "rkos-bootloader"
+path = "src/main.rs"
+
+[dependencies]
+rkos-common = { path = "../common" }
+rkos-terminal = { path = "../terminal" }
+uefi = { version = "0.41", features = ["alloc", "global_allocator", "logger"] }
+
+[features]
+# Default: hand over with the firmware MMU/caches still enabled. The kernel
+# adopts the active identity map, rebuilds TTBR0/TTBR1 and never disables the
+# MMU. This is required on Apple HVF, where clearing SCTLR_EL1.M hangs the
+# vCPU, and works on QEMU TCG as well.
+default = ["handoff-mmu-on"]
+handoff-mmu-on = []
+# Debug fallback: switch the MMU off in the low-RAM trampoline before jumping
+# (classic Linux EFI-stub style, used for comparison/bring-up).
+handoff-mmu-off = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

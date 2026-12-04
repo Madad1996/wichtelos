@@ -1,0 +1,12 @@
+[package]
+name = "rkos-app-nano-framework"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[[bin]]
+name = "nano"
+path = "src/main.rs"
+[dependencies]
+rkos-app = { path = "../../app-framework", features = ["runtime"] }
+rkos-app-nano = { path = "../nano" }
+rkos-de = { path = "../../de" }

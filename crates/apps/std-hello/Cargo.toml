@@ -1,0 +1,19 @@
+[package]
+name = "rkos-std-hello"
+version = "0.1.0"
+edition = "2021"
+description = "Hello-world as a plain Rust std binary for rkos (println!/Vec/String/format!/env::args)"
+
+# Standalone workspace like the other rkos app crates: the host build is not
+# used, the aarch64-rkos build produces the process ELF.
+[workspace]
+
+[[bin]]
+name = "std-hello"
+path = "src/main.rs"
+required-features = ["std"]
+
+[features]
+default = []
+# The binary links against the rkos std PAL built by scripts/build-std.sh.
+std = []

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0b0f14">
+<title>rkos · Emulator</title>
+<link rel="icon" type="image/png" href="/assets/rkos-logo-32.png">
+<style>
+:root{
+  --bg:#0b0f14; --panel:#111821; --panel2:#0d141c; --line:#1f2b38;
+  --fg:#d7e2ee; --dim:#7d8fa3; --accent:#7ee787; --accent2:#58a6ff;
+  --warn:#f0b72f; --bad:#ff6b6b;
+  --mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--fg);font-family:system-ui,sans-serif;font-size:13px;overflow:hidden}
+.topbar{
+  height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#121a24,#0b0f14);
+  position:relative;z-index:20;
+}
+.logo{width:26px;height:26px;border-radius:7px;background:#0b0f14;
+  display:block;object-fit:contain;flex:none}
+.brand{font-size:13px;white-space:nowrap}
+.brand b{letter-spacing:.4px}
+.muted{color:var(--dim)}
+.dot{width:9px;height:9px;border-radius:50%;background:#5b7189;flex:none;transition:background .2s}
+.dot.on{background:var(--accent);box-shadow:0 0 0 4px rgba(126,231,135,.14);animation:pulse 1.8s infinite}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 4px rgba(240,183,47,.12)}
+.dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(255,107,107,.12)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(126,231,135,.03)}}
+#connText{font-size:12.5px;white-space:nowrap}
+.vmmeta{font-size:11.5px;color:var(--dim);border-left:1px solid var(--line);padding-left:10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.spacer{flex:1}
+button,.btn{
+  font:inherit;font-size:11.5px;color:var(--fg);background:#151f2b;border:1px solid var(--line);
+  border-radius:7px;padding:5px 9px;cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:border-color .15s,background .15s,color .15s;
+}
+button:hover,.btn:hover{border-color:#33506b;background:#1a2836;color:#fff}
+button:disabled{opacity:.45;cursor:wait}
+#restartBtn:hover{border-color:#5c4a1f;color:var(--warn)}
+#backBtn{color:var(--dim)}
+#stage{position:absolute;top:46px;left:0;right:0;bottom:0;background:#000;overflow:hidden}
+#screen{position:absolute;inset:0;background:#000;overflow:hidden;outline:none}
+#screen canvas{display:block;margin:auto;image-rendering:pixelated}
+#loading{
+  position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;
+  color:var(--dim);font-size:12.5px;line-height:1.6;background:
+    radial-gradient(600px 300px at 50% 40%,#111c27 0%,#000 70%);
+  pointer-events:none;z-index:5;
+}
+#loading.hidden{display:none}
+#loading .spin{width:20px;height:20px;border:2px solid #23364a;border-top-color:var(--accent2);
+  border-radius:50%;animation:rot 1s linear infinite;margin:0 auto 12px}
+@keyframes rot{to{transform:rotate(360deg)}}
+#hint{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  max-width:min(94vw,780px);padding:9px 14px;border:1px solid #2a4a63;border-radius:12px;
+  background:rgba(8,20,30,.9);color:#bcd7ea;font-size:12px;line-height:1.55;text-align:center;
+  pointer-events:none;z-index:6;transition:opacity .45s,transform .45s;
+  box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(4px);
+}
+#hint.hide{opacity:0;transform:translate(-50%,8px)}
+#toast{
+  position:absolute;left:50%;top:14px;transform:translateX(-50%);
+  max-width:min(92vw,680px);padding:8px 13px;border:1px solid #4d3b12;border-radius:9px;
+  background:rgba(35,25,6,.94);color:#ffd98a;font-size:12px;display:none;z-index:8;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+}
+#toast.show{display:block}
+#toast.err{border-color:#5c2626;background:rgba(30,10,10,.95);color:#ffb4b4}
+body.embed .topbar{display:none}
+body.embed #stage{top:0}
+body.embed #hint{bottom:12px}
+@media(max-width:820px){
+  .vmmeta{display:none}
+  .brand .muted{display:none}
+  #stockLink{display:none}
+}
+@media(max-width:560px){
+  .topbar{gap:6px;padding:0 7px}
+  #connText{font-size:11.5px}
+  button,.btn{padding:4px 6px;font-size:11px}
+  #fsBtn{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="/assets/rkos-logo-64.png" alt="rkos" width="26" height="26">
+  <div class="brand"><b>rkos</b> <span class="muted">/ Emulator</span></div>
+  <span class="dot" id="dot"></span>
+  <span id="connText">Verbinde …</span>
+  <span class="vmmeta" id="vmMeta">VM: …</span>
+  <span class="spacer"></span>
+  <a class="btn" id="stockLink" href="/novnc/vnc.html" target="_blank" rel="noopener"
+     title="Stock noVNC UI mit derselben Verbindung">noVNC-UI</a>
+  <button id="helpBtn" title="Maus-, Tastatur- und Taskbar-Hilfe anzeigen">? Hilfe</button>
+  <button id="kbBtn" title="Tastaturfokus auf das Bild setzen">⌨ Tastatur</button>
+  <button id="restartBtn" title="QEMU neu starten">↻ Neu starten</button>
+  <button id="fsBtn" title="Vollbild">⛶ Vollbild</button>
+  <a class="btn" id="backBtn" href="/">← Zurück</a>
+</header>
+
+<div id="stage">
+  <div id="screen" aria-label="rkos noVNC Bildschirm" tabindex="-1"></div>
+  <div id="loading"><div><div class="spin"></div><div id="loadingText">Verbinde mit QEMU …</div></div></div>
+  <div id="hint">In das Bild klicken, damit <b>Maus und Tastatur</b> ankommen. Taskbar: Terminal/Sysinfo/Dateien ·
+    <b>F1</b> = Hilfe · <b>F2/F3/F4</b> = Terminal/Sysinfo/Dateien · <b>X</b> = Fenster schließen.</div>
+  <div id="toast"></div>
+</div>
+
+<script>
+// If the module below fails to load (missing noVNC file, broken import), keep
+// the page understandable instead of a black screen.
+window.addEventListener("error", function (ev) {
+  try {
+    var l = document.getElementById("loading");
+    var t = document.getElementById("loadingText");
+    if (!l || !t) return;
+    l.classList.remove("hidden");
+    t.textContent = "Emulator konnte nicht geladen werden: " + (ev.message || "unbekannter Fehler");
+  } catch (_) {}
+});
+</script>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const dot = $("dot"), connText = $("connText"), vmMeta = $("vmMeta");
+const screenEl = $("screen"), stage = $("stage"), loading = $("loading");
+const loadingText = $("loadingText"), hint = $("hint"), toastEl = $("toast");
+const restartBtn = $("restartBtn"), fsBtn = $("fsBtn"), kbBtn = $("kbBtn");
+const helpBtn = $("helpBtn");
+const stockLink = $("stockLink");
+
+const BROWSER_HINT =
+  "In das Bild klicken, damit Maus und Tastatur ankommen. " +
+  "Taskbar: Terminal/Sysinfo/Dateien · F1 = Hilfe · F2/F3/F4 = Terminal/Sysinfo/Dateien · X = Fenster schließen.";
+
+const Q = new URLSearchParams(location.search);
+const EMBED = Q.get("embed") === "1";
+if (EMBED) document.body.classList.add("embed");
+
+// noVNC defaults, mirroring the documented vnc.html query.  The stock UI link
+// below uses exactly this set; the embedded viewer uses the RFB module directly
+// so the dashboard can show a real connection state instead of guessing.
+const NOVNC_QUERY_DEFAULTS = {
+  autoconnect: "true",
+  reconnect: "true",
+  reconnect_delay: "2000",
+  resize: "scale",
+  view_only: "false",
+  show_dot: "true",
+};
+
+let host = Q.get("host") || location.hostname || "127.0.0.1";
+let wsPath = Q.get("path") || "/";
+if (!wsPath.startsWith("/")) wsPath = "/" + wsPath;
+let wsPort = /^\d+$/.test(Q.get("wsport") || "") ? Number(Q.get("wsport")) : null;
+let rfb = null;
+let generation = 0;
+let reconnectTimer = null;
+let manualClose = false;
+let restarting = false;
+let connected = false;
+let RFB = null;
+let vm = {};
+
+function toast(text, ms = 4000, isErr = false) {
+  toastEl.textContent = text;
+  toastEl.classList.toggle("err", !!isErr);
+  toastEl.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove("show"), ms);
+}
+function setConn(kind, text) {
+  dot.className = "dot " + kind;
+  connText.textContent = text;
+}
+function showLoading(text) {
+  loading.classList.remove("hidden");
+  loadingText.textContent = text;
+}
+function hideLoading() {
+  loading.classList.add("hidden");
+}
+function showHint(text) {
+  hint.textContent = text;
+  hint.classList.remove("hide");
+}
+function hideHintSoon(ms = 1400) {
+  clearTimeout(hideHintSoon._t);
+  hideHintSoon._t = setTimeout(() => hint.classList.add("hide"), ms);
+}
+function wsUrl() {
+  const u = new URL(location.href);
+  u.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  u.hostname = host;
+  u.port = String(wsPort);
+  u.pathname = wsPath;
+  u.search = "";
+  u.hash = "";
+  return u.href;
+}
+function updateStockLink() {
+  // The stock UI resolves its path as "./" + path, so "/" would become "//"
+  // and QEMU would answer 404.  "./" normalises to "/" there; the direct RFB
+  // viewer above uses wsPath ("/") unchanged.
+  const stockPath = wsPath === "/" ? "./" : wsPath;
+  const q = new URLSearchParams({
+    host: host,
+    port: String(wsPort),
+    path: stockPath,
+    ...NOVNC_QUERY_DEFAULTS,
+  });
+  stockLink.href = "/novnc/vnc.html?" + q.toString();
+}
+
+async function resolveConfig() {
+  if (wsPort) { updateStockLink(); return; }
+  try {
+    const r = await fetch("/api/vm", { cache: "no-store" });
+    const j = await r.json();
+    vm = j;
+    if (Number(j.ws_port) > 0) wsPort = Number(j.ws_port);
+    if (j.serial_tail && j.serial_tail.length) lastSerial = j.serial_tail;
+  } catch (_) { /* fall through */ }
+  if (!wsPort) wsPort = 5701;
+  updateStockLink();
+}
+
+function scheduleReconnect(reason) {
+  if (manualClose || restarting) return;
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(() => connect(), 2000);
+}
+
+function teardown() {
+  generation++;
+  clearTimeout(reconnectTimer);
+  if (rfb) {
+    try { rfb.disconnect(); } catch (_) {}
+    rfb = null;
+  }
+  connected = false;
+}
+
+async function connect() {
+  if (manualClose) return;
+  if (!RFB) {
+    try {
+      RFB = (await import("/novnc/core/rfb.js")).default;
+    } catch (e) {
+      setConn("off", "noVNC fehlt");
+      showLoading("noVNC konnte nicht geladen werden: " + e);
+      toast("noVNC-Modul nicht ladbar", 8000, true);
+      return;
+    }
+  }
+  if (!wsPort) await resolveConfig();
+  clearTimeout(reconnectTimer);
+  const gen = ++generation;
+  if (rfb) {
+    const old = rfb;
+    rfb = null;
+    try { old.disconnect(); } catch (_) {}
+  }
+  connected = false;
+  setConn("warn", "Verbinde …");
+  showLoading("Verbinde mit " + host + ":" + wsPort + wsPath + " …");
+  let next;
+  try {
+    next = new RFB(screenEl, wsUrl(), { shared: true });
+  } catch (e) {
+    setConn("off", "Verbindungsfehler");
+    showLoading("noVNC-Verbindung fehlgeschlagen: " + e);
+    scheduleReconnect("constructor");
+    return;
+  }
+  if (gen !== generation) {
+    try { next.disconnect(); } catch (_) {}
+    return;
+  }
+  rfb = next;
+  rfb.viewOnly = false;          // keyboard must work
+  rfb.scaleViewport = true;      // resize=scale
+  rfb.resizeSession = false;
+  rfb.clipViewport = false;
+  rfb.showDotCursor = true;      // show_dot=true
+  rfb.focusOnClick = true;
+  rfb.dragViewport = false;
+  rfb.background = "#000";
+
+  rfb.addEventListener("connect", () => {
+    if (gen !== generation) return;
+    connected = true;
+    setConn("on", "Verbunden");
+    hideLoading();
+    showHint(BROWSER_HINT);
+    poll();
+  });
+  rfb.addEventListener("disconnect", (ev) => {
+    if (gen !== generation) return;
+    connected = false;
+    const clean = ev && ev.detail && ev.detail.clean;
+    setConn("off", clean ? "Getrennt" : "Verbindung verloren");
+    showLoading(clean
+      ? "Getrennt. Neuer Versuch in 2 s …"
+      : "Verbindung verloren – neuer Versuch in 2 s …");
+    scheduleReconnect("disconnect");
+  });
+  rfb.addEventListener("desktopname", (ev) => {
+    if (gen !== generation) return;
+    const name = ev && ev.detail && ev.detail.name;
+    if (name) document.title = "rkos · " + name;
+  });
+  rfb.addEventListener("securityfailure", (ev) => {
+    if (gen !== generation) return;
+    showLoading("VNC-Sicherheitsfehler: " + (ev.detail?.reason || "unbekannt"));
+    toast("VNC-Sicherheitsfehler", 8000, true);
+  });
+  rfb.addEventListener("credentialsrequired", () => {
+    if (gen !== generation) return;
+    setConn("off", "Passwort erforderlich");
+    showLoading("Der VNC-Server verlangt ein Passwort (QEMU laeuft ohne Passwort).");
+  });
+}
+
+async function restart() {
+  if (restarting) return;
+  restarting = true;
+  restartBtn.disabled = true;
+  teardown();
+  setConn("warn", "VM startet neu …");
+  showLoading("VM startet neu, 30–60 s …");
+  toast("VM startet neu, 30–60 s …", 60000);
+  let ok = false;
+  try {
+    const r = await fetch("/api/vm/restart", { method: "POST", cache: "no-store" });
+    const j = await r.json();
+    vm = j;
+    ok = !!j.ok;
+    if (!ok) {
+      toast("Neustart fehlgeschlagen: " + (j.error || "unbekannter Fehler"), 8000, true);
+      showLoading("Neustart fehlgeschlagen: " + (j.error || "unbekannter Fehler"));
+    }
+  } catch (e) {
+    toast("Neustart fehlgeschlagen: " + e, 8000, true);
+    showLoading("Neustart fehlgeschlagen: " + e);
+  }
+  restarting = false;
+  restartBtn.disabled = false;
+  if (ok) {
+    toast("VM neu gestartet – verbinde …", 4000);
+    setTimeout(() => { if (!manualClose) connect(); }, 1200);
+  } else {
+    setConn("off", "VM-Fehler");
+    poll();
+  }
+}
+
+let lastSerial = [];
+let lastVmError = "";
+async function poll() {
+  try {
+    const r = await fetch("/api/vm", { cache: "no-store" });
+    const j = await r.json();
+    vm = j;
+    if (Number(j.ws_port) > 0 && !Q.get("wsport")) {
+      // Keep the stock link in sync even when the dashboard restarts.
+      if (wsPort !== Number(j.ws_port)) { wsPort = Number(j.ws_port); updateStockLink(); }
+    }
+    if (j.running) {
+      const up = Number.isFinite(Number(j.uptime_s)) ? `${Number(j.uptime_s)} s` : "—";
+      vmMeta.textContent = `VM läuft · ${up} · ws :${j.ws_port}${j.ready ? "" : " · startet"}`;
+      vmMeta.style.color = j.ready ? "var(--dim)" : "var(--warn)";
+    } else {
+      vmMeta.textContent = "VM gestoppt";
+      vmMeta.style.color = "var(--bad)";
+    }
+    if (j.serial_tail) lastSerial = j.serial_tail;
+    if (j.error && !connected && !restarting && j.error !== lastVmError) {
+      toast("VM: " + j.error, 5000, true);
+    }
+    lastVmError = j.error || "";
+  } catch (_) {
+    vmMeta.textContent = "VM-Status unbekannt";
+  }
+}
+
+// Keyboard: RFB focuses the canvas on mousedown itself, but the click hint and
+// the explicit button make the behaviour obvious.  Do not preventDefault here.
+stage.addEventListener("pointerdown", () => {
+  if (rfb) {
+    try { rfb.focus({ preventScroll: true }); } catch (_) {}
+    showHint("Maus + Tastatur aktiv – Klick auf Taskbar-Leiste öffnet Terminal, Sysinfo oder Dateien.");
+    hideHintSoon(2200);
+  }
+}, true);
+window.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" || ev.key === "F11") return;
+  if (document.activeElement === document.body || connected) hideHintSoon(600);
+}, true);
+
+kbBtn.addEventListener("click", () => {
+  if (rfb) {
+    try { rfb.focus({ preventScroll: true }); } catch (_) {}
+    showHint("Tastatur aktiv – F1 = Hilfe, F2/F3/F4 = Terminal/Sysinfo/Dateien, X = Fenster schließen.");
+    hideHintSoon(3000);
+  } else {
+    showHint("Noch keine VNC-Verbindung – bitte warten.");
+    hideHintSoon(2200);
+  }
+});
+
+helpBtn.addEventListener("click", () => {
+  showHint(BROWSER_HINT);
+  hideHintSoon(9000);
+  if (rfb) {
+    try { rfb.focus({ preventScroll: true }); } catch (_) {}
+  }
+});
+
+restartBtn.addEventListener("click", restart);
+
+fsBtn.addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (e) {
+    toast("Vollbild nicht verfügbar: " + e, 5000, true);
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fsBtn.textContent = document.fullscreenElement ? "⛶ Vollbild aus" : "⛶ Vollbild";
+});
+
+window.addEventListener("beforeunload", () => {
+  manualClose = true;
+  teardown();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !connected && !restarting && !manualClose && wsPort) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => connect(), 800);
+  }
+});
+
+// Boot.
+(async () => {
+  try {
+    await resolveConfig();
+    updateStockLink();
+    setConn("warn", "Verbinde …");
+    connect();
+  } catch (e) {
+    setConn("off", "Fehler");
+    showLoading("Initialisierung fehlgeschlagen: " + e);
+  }
+})();
+setInterval(poll, 3000);
+poll();
+</script>
+</body>
+</html>

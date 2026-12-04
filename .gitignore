@@ -1,0 +1,93 @@
+/target
+/build
+/.live
+/.cache
+/tools/lib
+/tools/qemu-data
+/tools/qemu-system-aarch64
+/tools/x86/
+/tools/firmware/*.fd
+/crates/*/target
+*.ppm
+
+# --- Secrets / Zugangsdaten: niemals committen ---
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+.env
+.env.*
+*.env
+secrets/
+secret.*
+*credential*
+*credentials*
+known_hosts
+*.kdbx
+
+# Laufzeit-/Host-Artefakte mit Zugangsdaten. /build oben deckt build/* bereits
+# komplett ab (inkl. build/.mac.lock, build/.build.lock, build/.verify.lock,
+# build/tmp/ und Log-Reste); hier nur die Varianten ausserhalb von build/.
+.mac.lock
+/build/.mac.lock
+/build/.build.lock
+/build/.verify.lock
+/build/tmp/
+
+# ROMs / Spieldaten (urheberrechtlich) — niemals committen
+/roms/**
+!/roms/.gitkeep
+*.gb
+*.gbc
+*.gba
+*.nes
+*.sfc
+*.smc
+*.z64
+*.rom
+*.sav
+!/crates/gb/testdata/dmg-acid2.gb
+
+# Build-Artefakte / Images (nur Text-Manifeste bleiben getrackt)
+/dist/*.img
+/dist/*.zip
+*.wav
+
+# Compiler-/Modul-Artefakte — nie committen
+target/
+*.ko
+.fat32obj/
+tools/busybox/cache/
+tools/busybox/aarch64/
+initramfs-ustar
+
+# rust build artifacts
+**/target/
+crates/terminal/Cargo.lock
+
+# user ROMs (not committed)
+/roms/*.gb
+!/roms/.gitkeep
+
+# rkos std port: generated toolchain/sysroot/target trees (recreated by scripts/build-std.sh)
+std-port/toolchain/
+std-port/rust/
+std-port/target/
+std-port/*/target/
+std-port/demos/*/target/
+std-port/probe/target/
+
+# Doom WADs (download Freedoom, do not commit)
+/roms/*.wad
+
+# Large user wallpapers: the shipped examples under /assets/wallpapers stay
+# small (< 200 KiB); personal images belong in the guest's /disk/wallpapers
+# and must not be committed.
+/assets/wallpapers/local/
+/assets/wallpapers/*-local.png
+/assets/wallpapers/*-local.jpg
+/assets/wallpapers/*-local.jpeg

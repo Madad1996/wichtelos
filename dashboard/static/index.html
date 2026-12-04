@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rkos · Live</title>
+<link rel="icon" type="image/png" href="/assets/rkos-logo-32.png">
+<link rel="apple-touch-icon" href="/assets/rkos-logo-128.png">
+<style>
+:root{
+  --bg:#0b0f14; --panel:#111821; --panel2:#0d141c; --line:#1f2b38;
+  --fg:#d7e2ee; --dim:#7d8fa3; --accent:#7ee787; --accent2:#58a6ff;
+  --warn:#f0b72f; --bad:#ff6b6b; --mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#152232 0%,var(--bg) 55%);color:var(--fg);font-family:system-ui,sans-serif;font-size:14px}
+header{padding:18px 26px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:rgba(10,15,21,.75);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;border-radius:9px;background:#0b0f14;display:block;object-fit:contain}
+.logo-fallback{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#58a6ff,#7ee787);display:grid;place-items:center;color:#08101a;font-weight:800}
+h1{font-size:16px;margin:0;letter-spacing:.5px}
+.sub{color:var(--dim);font-size:12px}
+.pill{margin-left:auto;padding:5px 11px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel)}
+.pill.running{color:#9fe8ff;border-color:#24546b;background:#08212c}
+.pill.done{color:var(--accent);border-color:#2a5a33;background:#0b1f10}
+.pill.blocked,.pill.failed{color:var(--bad);border-color:#5c2626;background:#1e0e0e}
+.pill.verify{margin-left:6px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.verify.pass{color:var(--accent);border-color:#2a5a33;background:#0b1f10}
+.pill.verify.fail{color:var(--bad);border-color:#5c2626;background:#1e0e0e}
+main{padding:22px 26px 60px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;max-width:1400px;margin:0 auto}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--dim);margin:0 0 14px}
+.big{font-size:22px;font-weight:700;margin:2px 0 6px;letter-spacing:.2px}
+.muted{color:var(--dim)}
+.bar{height:9px;border-radius:99px;background:#0a121a;border:1px solid var(--line);overflow:hidden;margin:14px 0 6px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,#58a6ff,#7ee787);transition:width .5s ease;box-shadow:0 0 18px rgba(126,231,135,.35)}
+.pct{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+ul.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+ul.tasks li{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#0b131b}
+ul.tasks li .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:#33475c}
+ul.tasks li.running .dot{background:var(--accent2);box-shadow:0 0 0 4px rgba(88,166,255,.15);animation:pulse 1.4s infinite}
+ul.tasks li.done .dot{background:var(--accent)}
+ul.tasks li.blocked .dot{background:var(--warn)}
+ul.tasks li.failed .dot{background:var(--bad)}
+ul.tasks li.done span.t{color:var(--dim);text-decoration:line-through}
+ul.tasks li .who{margin-left:auto;font-size:11px;color:var(--dim);border:1px solid var(--line);padding:1px 7px;border-radius:999px}
+ul.tasks li .who.retired{display:none}
+body.show-retired ul.tasks li .who.retired{display:inline-block;opacity:.55}
+/* ---- agents roster --------------------------------------------------- */
+.retired-toggle{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--dim);cursor:pointer;user-select:none}
+.retired-toggle input{accent-color:var(--accent2);width:13px;height:13px;margin:0}
+.agent-summary{margin-left:auto;font-size:11px;color:var(--dim)}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.agent-chip{display:flex;align-items:center;gap:7px;min-width:0;border:1px solid #2a5a33;border-radius:8px;background:#0b1f10;padding:7px 9px}
+.agent-chip.retired{border-color:var(--line);background:#0a1219;opacity:.6;filter:grayscale(.55)}
+.agent-alias{font-size:12px;color:var(--fg);font-weight:600;white-space:nowrap}
+.agent-tech{font-size:10px;color:#5b7189;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-status{margin-left:auto;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+.agent-chip.retired .agent-status{color:var(--dim)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(88,166,255,.04)}}
+#log{height:330px;overflow:auto;font-size:12.5px;line-height:1.55;padding-right:6px}
+#log div{padding:2px 0;border-bottom:1px dashed rgba(31,43,56,.5);word-break:break-word}
+#log .t{color:#5b7189;margin-right:8px}
+#screen{width:100%;border-radius:10px;border:1px solid var(--line);background:#05090d;display:block;image-rendering:pixelated;aspect-ratio:3/2;object-fit:contain}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12.5px}
+.kv b{color:var(--dim);font-weight:400}
+.full{grid-column:1/-1}
+/* ---- browser emulator (noVNC) --------------------------------------- */
+.emu-card{padding:0;overflow:hidden}
+.emu-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(10,16,23,.55)}
+.emu-head h2{margin:0}
+.emu-live{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.emu-dot{width:9px;height:9px;border-radius:50%;background:#33475c;flex:none}
+.emu-dot.on{background:var(--accent);box-shadow:0 0 0 4px rgba(126,231,135,.13);animation:pulse 1.8s infinite}
+.emu-dot.warn{background:var(--warn);box-shadow:0 0 0 4px rgba(240,183,47,.12)}
+.emu-dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(255,107,107,.12)}
+.emu-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:stretch}
+.emu-stage{position:relative;background:#000;min-height:480px;display:flex;border-top:0}
+#vmFrame{display:block;width:100%;height:clamp(480px,62vh,760px);min-height:480px;border:0;background:#000}
+.emu-banner{margin:12px 18px 0;padding:11px 13px;border:1px solid #6b2a2a;border-radius:10px;background:#210d0d;color:#ffb4b4;display:flex;flex-direction:column;gap:7px}
+.emu-banner[hidden]{display:none}
+.emu-banner-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.emu-banner-head b{color:#ff8f8f}
+.emu-banner-head .btn{margin-left:auto;padding:3px 9px;font-size:11px}
+.emu-banner pre{margin:0;padding:7px 9px;border-radius:6px;background:#120808;color:#d9a0a0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.45;max-height:110px;overflow:auto;white-space:pre-wrap}
+.emu-side{padding:16px 16px 14px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#0e161f,#0b1118)}
+.emu-state{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.emu-meta{font-size:11.5px;color:var(--dim);line-height:1.65;word-break:break-word}
+.emu-disk{font-size:11.5px;color:var(--dim);line-height:1.55;border:1px solid var(--line);border-radius:8px;background:#0a1219;padding:7px 9px;word-break:break-word}
+.emu-disk b{color:var(--fg);font-weight:600}
+.emu-disk .ok{color:var(--accent)}
+.emu-disk .missing{color:var(--warn)}
+.release-box{display:flex;flex-direction:column;gap:6px;border:1px solid #2a5a33;border-radius:9px;background:linear-gradient(180deg,#0b1f10,#0a141b);padding:9px 10px}
+.release-head{display:flex;align-items:center;gap:7px}
+.release-logo{width:32px;height:32px;object-fit:contain;flex:none}
+.release-title{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim)}
+.release-dl{font-size:11.5px;padding:6px 8px}
+.release-dl.disabled{opacity:.55;pointer-events:none;border-color:var(--line);background:#151f2b;color:var(--dim)}
+.release-sha{font-size:9.5px;line-height:1.45;color:var(--dim);word-break:break-all}
+.release-alt{display:flex;flex-direction:column;gap:5px}
+.release-alt .btn{font-size:10.5px;padding:5px 7px;justify-content:flex-start}
+.release-alt .btn.disabled{opacity:.55;pointer-events:none;border-color:var(--line);background:#151f2b;color:var(--dim)}
+.release-links{display:flex;align-items:center;gap:7px;font-size:10.5px;flex-wrap:wrap}
+.release-links a{color:var(--accent2);text-decoration:none}
+.release-links a:hover{text-decoration:underline}
+.release-links a.disabled{color:#5b7189;pointer-events:none;text-decoration:none}
+.release-links .sep{color:#33475c}
+.release-note{font-size:9.5px;line-height:1.45;color:var(--warn)}
+.emu-actions{display:flex;flex-direction:column;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:12px;color:var(--fg);background:#151f2b;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:#33506b;background:#1a2836;color:#fff}
+.btn:disabled{opacity:.45;cursor:wait}
+.btn.primary{border-color:#2a5a33;background:#0b1f10;color:var(--accent)}
+.btn.primary:hover{border-color:#3f7a4c;background:#0e2a15}
+.btn.warn:hover{border-color:#5c4a1f;color:var(--warn)}
+.hintbox{font-size:11.5px;line-height:1.55;color:#bcd7ea;border:1px solid #23415a;border-radius:9px;background:#08141e;padding:9px 10px}
+.hintbox b{color:var(--accent2)}
+.emu-error{display:none;font-size:11.5px;line-height:1.5;color:#ffb4b4;border:1px solid #5c2626;background:#1e0e0e;border-radius:9px;padding:8px 10px;word-break:break-word}
+.emu-error.show{display:block}
+.emu-notice{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:26px;text-align:center;background:radial-gradient(700px 360px at 50% 40%,#14202b 0%,#05090d 75%)}
+.emu-notice[hidden]{display:none}
+.emu-notice>div{max-width:560px;font-size:13px;line-height:1.7;color:#c9d8e6}
+.emu-notice b{color:var(--warn)}
+.emu-notice code{color:var(--accent2);background:#0a141c;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+details.serial{border:1px solid var(--line);border-radius:9px;background:#0a1219;padding:7px 9px;font-size:11.5px}
+details.serial summary{cursor:pointer;color:var(--dim);outline:none}
+details.serial pre{margin:7px 0 0;max-height:130px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#9fb6c9;font-size:11px;line-height:1.5}
+.screen-note{font-size:11px;color:var(--dim);line-height:1.55;margin-top:6px}
+/* ---- component/test matrix ------------------------------------------ */
+.matrix-card{padding:18px 20px}
+.matrix-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.matrix-head h2{margin:0}
+.matrix-summary{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--dim)}
+.mstat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:#0a1219;white-space:nowrap}
+.mstat i{width:7px;height:7px;border-radius:50%;background:var(--dim);display:block}
+.mstat.pass{color:var(--accent);border-color:#2a5a33;background:#0b1f10}
+.mstat.pass i{background:var(--accent)}
+.mstat.fail{color:var(--bad);border-color:#5c2626;background:#1e0e0e}
+.mstat.fail i{background:var(--bad)}
+.mstat.running{color:#9fe8ff;border-color:#24546b;background:#08212c}
+.mstat.running i{background:var(--accent2);box-shadow:0 0 0 3px rgba(88,166,255,.14)}
+.mstat.pending{color:var(--warn);border-color:#5c4a1f;background:#1c1607}
+.mstat.pending i{background:var(--warn)}
+.mstat.unknown{color:var(--dim)}
+.mstat.warn{color:var(--warn);border-color:#5c4a1f;background:#1c1607}
+.mstat.warn i{background:var(--warn)}
+.matrix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.matrix-group{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:10.5px;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim);border-top:1px dashed var(--line);padding-top:7px;margin-top:3px}
+.matrix-group:first-child{border-top:0;padding-top:0;margin-top:0}
+.matrix-group .n{color:#5b7189;letter-spacing:.5px;text-transform:none}
+.matrix-item{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:8px;background:#0a1219;padding:7px 9px}
+.matrix-item .m-dot{width:8px;height:8px;border-radius:50%;background:#33475c;flex:none}
+.matrix-item.pass{border-color:#2a5a33;background:#0b1f10}
+.matrix-item.pass .m-dot{background:var(--accent)}
+.matrix-item.fail{border-color:#5c2626;background:#1e0e0e}
+.matrix-item.fail .m-dot{background:var(--bad)}
+.matrix-item.running{border-color:#24546b;background:#08212c}
+.matrix-item.running .m-dot{background:var(--accent2);box-shadow:0 0 0 4px rgba(88,166,255,.14);animation:pulse 1.6s infinite}
+.matrix-item.pending{border-color:#4d3b12;background:#171207}
+.matrix-item.pending .m-dot{background:var(--warn)}
+.matrix-item.warn{border-color:#5c4a1f;background:#1c1607}
+.matrix-item.warn .m-dot{background:var(--warn)}
+.matrix-item .m-name{font-size:11.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.matrix-item{text-decoration:none;color:inherit}
+a.matrix-item:hover{border-color:#33506b;background:#101b26}
+.matrix-item .m-link{margin-left:4px;color:var(--accent2);font-size:11px}
+.matrix-item .m-status{margin-left:auto;font-size:10px;color:var(--dim);white-space:nowrap}
+.matrix-item.pass .m-status{color:var(--accent)}
+.matrix-item.fail .m-status{color:var(--bad)}
+.matrix-item.running .m-status{color:#9fe8ff}
+.matrix-item.pending .m-status{color:var(--warn)}
+.matrix-item.warn .m-status{color:var(--warn)}
+.matrix-note{font-size:11px;line-height:1.55;color:var(--dim);margin-top:10px}
+.matrix-note code{color:var(--accent2)}
+@media(max-width:1000px){
+  .emu-grid{grid-template-columns:1fr}
+  .emu-side{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:900px){
+  main{grid-template-columns:1fr}
+  #vmFrame{height:52vh;min-height:360px}
+  .emu-stage{min-height:360px}
+}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="/assets/rkos-logo-64.png" alt="rkos" width="38" height="38">
+  <div>
+    <h1>rkos <span class="muted">/ Rust OS · AArch64</span></h1>
+    <div class="sub" id="conn">verbinde …</div>
+  </div>
+  <div class="pill running" id="statusPill">Läuft</div>
+  <a class="pill verify pass" id="verifyBadge" href="/docs/TESTING.md" target="_blank" rel="noopener">rkos verify · —</a>
+</header>
+<main>
+  <section class="card full emu-card" id="emulator">
+    <div class="emu-head">
+      <h2>Emulator · noVNC</h2>
+      <div class="emu-live">
+        <span class="emu-dot" id="vmDot"></span>
+        <span id="vmHeadState">VM-Status wird geladen …</span>
+      </div>
+      <div class="emu-live" style="margin-left:auto">
+        <span id="vmHeadMeta">QEMU virt · aarch64</span>
+      </div>
+    </div>
+    <div class="emu-banner" id="vmHealthBanner" hidden>
+      <div class="emu-banner-head">
+        <b>Desktop nicht gestartet:</b> <span id="vmHealthReason"></span>
+        <button class="btn" id="vmHealthLog" type="button">Log anzeigen</button>
+      </div>
+      <pre id="vmHealthLines"></pre>
+    </div>
+    <div class="emu-grid">
+      <div class="emu-stage">
+        <iframe id="vmFrame" title="rkos Emulator (noVNC)"
+                src="/vm?embed=1"
+                allow="fullscreen; clipboard-read; clipboard-write"
+                referrerpolicy="same-origin"></iframe>
+        <div class="emu-notice" id="emuNotice" hidden>
+          <div>
+            <b>Der Emulator ist auf diesem Port noch nicht verfügbar.</b><br>
+            Der laufende Dashboard-Prozess wurde vor dem Umbau gestartet und kennt die Route
+            <code>/vm</code> noch nicht. Bitte den Dashboard-Server neu starten – der neue
+            Server liefert <code>/vm</code>, <code>/novnc</code> und <code>/api/vm</code> und
+            startet QEMU selbst mit VNC/WebSocket.
+          </div>
+        </div>
+      </div>
+      <aside class="emu-side">
+        <div class="emu-state"><span class="emu-dot" id="vmDot2"></span><span id="vmState">VM-Status wird geladen …</span></div>
+        <div class="emu-meta" id="vmMeta">WebSocket :— · VNC :—</div>
+        <div class="emu-disk" id="vmDisk">Datenplatte: wird beim VM-Start angelegt</div>
+        <div class="release-box" id="releaseBox">
+          <div class="release-head"><img class="release-logo" src="/assets/rkos-logo-32.png" alt="" width="32" height="32"><span class="release-title">Release-Image</span></div>
+          <a class="btn primary release-dl" id="releaseDownload" href="/download/rkos-esp.img" download
+             title="Bootbares rkos-ESP-Image (FAT32, 64 MiB)">⬇ rkos-Image herunterladen (64 MiB)</a>
+          <div class="release-sha" id="releaseSha">SHA256: —</div>
+          <div class="release-alt">
+            <a class="btn" id="releaseUtm" href="/download/rkos.utm.zip" download
+               title="Importierbares UTM-Bundle (virtio-ramfb, Spice-Audio)">⬇ UTM-Paket (.zip)</a>
+            <a class="btn" id="releaseQemu" href="/download/rkos-qemu-mac.zip" download
+               title="QEMU-Fallback fuer macOS (run-qemu-mac.sh)">⬇ QEMU-macOS-Fallback</a>
+          </div>
+          <div class="release-sha" id="releaseUtmSha">UTM SHA256: —</div>
+          <div class="release-sha" id="releaseQemuSha">QEMU SHA256: —</div>
+          <div class="release-note">UTM: Import bestätigt (virtio-ramfb, Spice-Sound).</div>
+          <div class="release-note">Sound: QEMU CoreAudio · UTM Spice.</div>
+          <div class="release-links">
+            <a id="releaseManifest" href="/download/MANIFEST.txt">MANIFEST.txt</a>
+            <span class="sep">·</span>
+            <a id="releaseUtmManifest" href="/download/UTM-MANIFEST.txt">UTM-MANIFEST.txt</a>
+            <span class="sep">·</span>
+            <a id="releaseStructure" href="/docs/STRUCTURE.md" target="_blank" rel="noopener">STRUCTURE.md</a>
+          </div>
+        </div>
+        <div class="emu-actions">
+          <button class="btn" id="vmStart" type="button">▶ Start</button>
+          <button class="btn" id="vmStop" type="button">■ Stop</button>
+          <button class="btn warn" id="vmRestart" type="button">↻ Neu starten <span class="muted">(30–60 s)</span></button>
+          <a class="btn" id="vmOpen" href="/vm" target="_blank" rel="noopener">⤢ Groß öffnen</a>
+          <button class="btn" id="vmFullscreen" type="button">⛶ Vollbild</button>
+        </div>
+        <div class="hintbox"><b>Tastatur:</b> einmal in das Bild klicken, dann gehen Tasten und Kommandos direkt an rkos. <span class="muted">noVNC überträgt sie ohne view_only.</span></div>
+        <div class="emu-error" id="vmError"></div>
+        <details class="serial">
+          <summary>Serial-Log · letzte Zeilen</summary>
+          <pre id="vmSerial">—</pre>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="card full matrix-card" id="testMatrix">
+    <div class="matrix-head">
+      <h2>Komponenten · Testmatrix</h2>
+      <div class="matrix-summary" id="matrixSummary"><span class="mstat unknown"><i></i>lädt …</span></div>
+    </div>
+    <div class="matrix-grid" id="matrixGrid"></div>
+    <div class="matrix-note" id="matrixNote">Quelle: <code>.live/tests.json</code></div>
+  </section>
+
+  <section class="card full agents-card" id="agentsCard">
+    <div class="matrix-head">
+      <h2>Agenten</h2>
+      <label class="retired-toggle"><input type="checkbox" id="showRetired"> Auch retired anzeigen</label>
+      <span class="agent-summary" id="agentSummary"></span>
+    </div>
+    <div class="agent-grid" id="agentGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2>Fortschritt</h2>
+    <div class="big" id="phase">—</div>
+    <div class="muted" id="step">—</div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="pct"><span id="pct">0 %</span><span id="updated">—</span></div>
+    <h2 style="margin-top:22px">Aufgaben</h2>
+    <ul class="tasks" id="tasks"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Screenshot · Fallback</h2>
+    <img id="screen" alt="QEMU Bildschirm" src="/screen.png">
+    <div class="sub" id="screenInfo" style="margin-top:8px">kein Bildschirmabbild</div>
+    <div class="screen-note">Das Live-Bild oben kommt aus noVNC. Dieser Screenshot bleibt als Fallback sichtbar, wenn die VNC-Verbindung (noch) nicht steht. <a href="/screen.png" target="_blank" rel="noopener" style="color:var(--accent2)">PNG öffnen</a></div>
+    <div class="kv" style="margin-top:14px">
+      <b>Ziel</b><span>aarch64-unknown-none / -uefi</span>
+      <b>Maschine</b><span>QEMU virt, cortex-a57, 1 GiB</span>
+      <b>Firmware</b><span>EDK2 AArch64 (lokal)</span>
+      <b>Anzeige</b><span>VNC/WebSocket → noVNC</span>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>Live-Log</h2>
+    <div id="log"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let last = "";
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const MATRIX_GROUPS = [
+  ["kernel", "Kernel"],
+  ["crates", "Crates"],
+  ["apps", "Apps"],
+  ["qemu", "QEMU / E2E"],
+  ["other", "Weitere"],
+];
+const MATRIX_STATUS_LABEL = {pass: "grün", fail: "rot", running: "läuft", warn: "manuell", pending: "offen", unknown: "unbekannt"};
+const MATRIX_STATUS_RANK = ["pass", "running", "warn", "fail", "pending", "unknown"];
+let lastMatrix = "";
+let lastAgents = [];
+
+function renderAgents(agents){
+  if (!Array.isArray(agents)) agents = [];
+  lastAgents = agents;
+  const show = $("showRetired").checked;
+  const grid = $("agentGrid");
+  grid.innerHTML = "";
+  const active = agents.filter(a => !a.retired).length;
+  const retired = agents.filter(a => a.retired).length;
+  $("agentSummary").textContent = `${active} aktiv · ${retired} retired`;
+  for (const agent of agents) {
+    if (agent.retired && !show) continue;
+    const chip = document.createElement("div");
+    chip.className = "agent-chip" + (agent.retired ? " retired" : "");
+    chip.innerHTML = `<span class="agent-alias">${esc(agent.alias || agent.agent)}</span>`
+      + `<span class="agent-tech">${esc(agent.agent)}</span>`
+      + `<span class="agent-status">${agent.retired ? "retired" : "aktiv"}</span>`;
+    grid.appendChild(chip);
+  }
+  if (!grid.children.length) {
+    const empty = document.createElement("div");
+    empty.className = "muted";
+    empty.style.gridColumn = "1/-1";
+    empty.textContent = "keine Agenten";
+    grid.appendChild(empty);
+  }
+}
+
+function renderMatrix(tests){
+  if (!tests) tests = {available: false, error: "keine Testdaten", items: [], summary: {}};
+  const items = Array.isArray(tests.items) ? tests.items : [];
+  const key = JSON.stringify([tests.available, tests.error, tests.updated, items.map(i => [i.id, i.status, i.raw])]);
+  if (key === lastMatrix) return;
+  lastMatrix = key;
+
+  const summary = tests.summary || {};
+  const total = Number(summary.total || items.length || 0);
+  const pass = Number(summary.pass || 0);
+  const bits = [];
+  if (total) bits.push(`<span class="mstat pass"><i></i>${pass}/${total} grün</span>`);
+  for (const st of MATRIX_STATUS_RANK) {
+    if (st === "pass") continue; // already represented by "x/y grün"
+    const n = Number(summary[st] || 0);
+    if (n) bits.push(`<span class="mstat ${st}"><i></i>${n} ${MATRIX_STATUS_LABEL[st]}</span>`);
+  }
+  if (!total) bits.push(`<span class="mstat unknown"><i></i>unbekannt</span>`);
+  $("matrixSummary").innerHTML = bits.join("");
+
+  const grid = $("matrixGrid");
+  grid.innerHTML = "";
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "muted";
+    empty.style.gridColumn = "1/-1";
+    empty.textContent = "keine Komponenten-Testdaten";
+    grid.appendChild(empty);
+  }
+  for (const [group, label] of MATRIX_GROUPS) {
+    const groupItems = items.filter(i => (i.group || "other") === group);
+    if (!groupItems.length) continue;
+    const head = document.createElement("div");
+    head.className = "matrix-group";
+    const groupPass = groupItems.filter(i => i.status === "pass").length;
+    head.innerHTML = `${esc(label)} <span class="n">${groupPass}/${groupItems.length}</span>`;
+    grid.appendChild(head);
+    for (const item of groupItems) {
+      const status = MATRIX_STATUS_RANK.includes(item.status) ? item.status : "unknown";
+      const row = document.createElement(item.doc ? "a" : "div");
+      row.className = "matrix-item " + status;
+      row.title = item.note ? item.note : `Rohstatus: ${item.raw == null ? "unbekannt" : item.raw}`;
+      if (item.doc) {
+        row.href = item.doc;
+        row.target = "_blank";
+        row.rel = "noopener";
+        row.title += " – Doku öffnen";
+      }
+      const itemLabel = item.id === "initramfs" ? "System-Paket" : (item.label || item.id);
+      row.innerHTML = `<span class="m-dot"></span><span class="m-name">${esc(itemLabel)}</span>`
+        + (item.doc ? `<span class="m-link">↗</span>` : "")
+        + `<span class="m-status">${esc(MATRIX_STATUS_LABEL[status] || status)}</span>`;
+      grid.appendChild(row);
+    }
+  }
+  const note = $("matrixNote");
+  if (tests.error) {
+    note.innerHTML = `Keine Matrix: <span style="color:var(--warn)">${esc(tests.error)}</span> – fehlende Komponenten gelten als <b>unbekannt</b>.`;
+  } else {
+    const when = tests.updated ? new Date(tests.updated * 1000).toLocaleTimeString("de-DE") : "—";
+    note.innerHTML = `Quelle: <code>.live/tests.json</code> · Stand ${esc(when)} · `
+      + `Status wird aus beliebig verschachtelten Einträgen gelesen (z. B. <code>crates.rkos-gfx</code>).`;
+  }
+}
+
+function renderVerify(v){
+  const el = $("verifyBadge");
+  if (!v) { el.className = "pill verify fail"; el.textContent = "rkos verify · —"; return; }
+  const ok = !!v.ok;
+  el.className = "pill verify " + (ok ? "pass" : "fail");
+  el.textContent = "rkos verify · " + (ok ? "PASS" : "FAIL") + " " + (v.value || "");
+  const c = v.counts || {};
+  const failed = (v.failed || []).slice(0, 4).join(", ");
+  el.title = `Modus: ${v.mode || "?"} · ${c.pass || 0}/${c.total || 0} pass`
+    + ` · ${c.fail || 0} fail · ${c.skip || 0} skip`
+    + (v.duration_seconds != null ? ` · ${v.duration_seconds} s` : "")
+    + (failed ? ` · FAIL: ${failed}` : "")
+    + (v.source ? `\nQuelle: ${v.source}` : "");
+}
+
+function render(st){
+  $("phase").textContent = st.phase || "—";
+  $("step").textContent = st.step || "";
+  const p = Math.max(0, Math.min(100, st.progress ?? 0));
+  $("barFill").style.width = p + "%";
+  $("pct").textContent = p + " %";
+  $("updated").textContent = st.updated ? "aktualisiert " + new Date(st.updated*1000).toLocaleTimeString("de-DE") : "";
+  const pill = $("statusPill");
+  const map = {running:["running","Läuft"],done:["done","Fertig"],blocked:["blocked","Blockiert"],failed:["failed","Fehler"]};
+  const [cls,label] = map[st.status] || ["running","Läuft"];
+  pill.className = "pill " + cls; pill.textContent = label;
+  renderVerify(st.verify);
+  const tasks = (st.tasks||[]).map(t => `
+    <li class="${esc(t.state||"pending")}">
+      <i class="dot"></i><span class="t">${esc(t.title)}</span>
+      ${t.agent ? `<span class="who${t.agent_retired ? " retired" : ""}" title="Technischer Name: ${esc(t.agent_id || t.agent)}">${esc(t.agent)}</span>` : ""}
+    </li>`).join("");
+  if (tasks !== last) { $("tasks").innerHTML = tasks || '<li><span class="t muted">noch keine Aufgaben</span></li>'; last = tasks; }
+  const lines = (st.activity||[]).map(l => {
+    const m = /^(\d{2}:\d{2}:\d{2})\s+(.*)$/.exec(l);
+    return m ? `<div><span class="t">${m[1]}</span>${esc(m[2])}</div>` : `<div>${esc(l)}</div>`;
+  }).join("");
+  const log = $("log");
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.innerHTML = lines || '<div class="muted">keine Ereignisse</div>';
+  if (atBottom) log.scrollTop = log.scrollHeight;
+  renderMatrix(st.tests);
+  renderAgents(st.agents);
+  $("conn").textContent = "verbunden · SSE";
+}
+
+function connect(){
+  const es = new EventSource("/events");
+  es.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch(_){} };
+  es.onerror = () => { $("conn").textContent = "Verbindung getrennt – neuer Versuch …"; es.close(); setTimeout(connect, 2000); };
+}
+
+/* ---- VM panel ------------------------------------------------------- */
+let vmWs = null;
+let vmFrameBase = "";
+let vmLastError = "";
+let vmRestarting = false;
+
+function showEmuNotice(on){
+  $("emuNotice").hidden = !on;
+  if (on) {
+    setVmHead("off", "Emulator-Route fehlt");
+    $("vmMeta").textContent = "Dashboard-Server neu starten, damit /vm und /api/vm verfügbar sind.";
+  }
+}
+
+$("vmFrame").addEventListener("load", () => {
+  // The old live server answers /vm with a plain "not found".  Same origin, so
+  // we can distinguish that from the real noVNC page and explain the fix.
+  let text = "";
+  try {
+    const doc = $("vmFrame").contentDocument;
+    text = (doc && doc.body && doc.body.innerText ? doc.body.innerText : "").trim();
+  } catch (_) { return; }
+  if (!text) return;
+  const notFound = /^not found$/i.test(text) || (text.length < 64 && /not found/i.test(text));
+  showEmuNotice(notFound);
+});
+
+function setVmHead(kind, text){
+  $("vmDot").className = "emu-dot " + kind;
+  $("vmDot2").className = "emu-dot " + kind;
+  $("vmHeadState").textContent = text;
+  $("vmState").textContent = text;
+}
+
+function setFrameSrc(force, bust){
+  if (!vmWs) return;
+  const base = "/vm?embed=1&wsport=" + encodeURIComponent(vmWs);
+  if (!force && vmFrameBase === base) return;
+  vmFrameBase = base;
+  $("vmFrame").src = base + (bust ? "&t=" + Date.now() : "");
+  $("vmOpen").href = "/vm?wsport=" + encodeURIComponent(vmWs);
+}
+
+function renderVm(j){
+  const running = !!j.running;
+  const ready = !!j.ready;
+  const err = j.error || "";
+  if (Number(j.ws_port) > 0) {
+    if (vmWs !== Number(j.ws_port)) { vmWs = Number(j.ws_port); setFrameSrc(false, false); }
+  }
+  if (running) {
+    const up = Number.isFinite(Number(j.uptime_s)) ? Number(j.uptime_s) + " s" : "—";
+    setVmHead(ready ? "on" : "warn", ready ? "VM läuft" : "VM startet …");
+    $("vmMeta").textContent = "WebSocket :" + j.ws_port + " · VNC :" + j.rfb_port +
+      " · uptime " + up + (ready ? "" : " · Ports noch nicht offen");
+    $("vmHeadMeta").textContent = "QEMU virt · aarch64 · ws :" + j.ws_port;
+  } else {
+    setVmHead("off", "VM gestoppt");
+    $("vmMeta").textContent = "WebSocket :" + (j.ws_port ?? "—") + " · VNC :" + (j.rfb_port ?? "—");
+    $("vmHeadMeta").textContent = "QEMU virt · aarch64";
+  }
+  $("vmStart").disabled = running;
+  $("vmStop").disabled = !running;
+  const disk = j.disk;
+  if (disk) {
+    const mib = Number(disk.size_bytes) > 0 ? (Number(disk.size_bytes) / (1024 * 1024)).toFixed(0) : "—";
+    const path = esc(disk.path || "build/disk.img");
+    if (disk.present) {
+      $("vmDisk").innerHTML = `<span class="ok">●</span> Datenplatte: <b>${mib} MiB</b> ${esc(disk.fstype || "FAT32")} <span class="muted">(${path})</span>`;
+    } else {
+      $("vmDisk").innerHTML = `Datenplatte: <span class="missing">wird beim VM-Start angelegt</span> <span class="muted">(${path})</span>`;
+    }
+  }
+  const serial = (j.serial_tail || []).slice(-8).join("\n");
+  $("vmSerial").textContent = serial || "— noch keine Serial-Ausgabe —";
+  if (err) {
+    $("vmError").textContent = "VM-Fehler: " + err;
+    $("vmError").classList.add("show");
+    if (err !== vmLastError) { /* once per change */ }
+  } else {
+    $("vmError").classList.remove("show");
+  }
+  vmLastError = err;
+}
+
+async function refreshHealth(){
+  try {
+    const r = await fetch("/api/vm/health", {cache: "no-store"});
+    if (!r.ok) { $("vmHealthBanner").hidden = true; return; }
+    const h = await r.json();
+    const show = h.stage === "failed" || h.stage === "timeout";
+    $("vmHealthBanner").hidden = !show;
+    if (show) {
+      $("vmHealthReason").textContent = h.reason || "unbekannter Fehler";
+      $("vmHealthLines").textContent = (h.last_lines || []).slice(-5).join("\n") || "— keine Serial-Zeilen —";
+    }
+  } catch (_) {
+    $("vmHealthBanner").hidden = true;
+  }
+}
+
+async function refreshVm(){
+  try {
+    const r = await fetch("/api/vm", {cache: "no-store"});
+    if (!r.ok) { showEmuNotice(true); return; }
+    const ct = r.headers.get("content-type") || "";
+    if (!ct.includes("json")) { showEmuNotice(true); return; }
+    let j;
+    try { j = await r.json(); }
+    catch (_) { showEmuNotice(true); return; }
+    showEmuNotice(false);
+    renderVm(j);
+    refreshHealth();
+  } catch (e) {
+    setVmHead("off", "VM-Status unbekannt");
+    $("vmMeta").textContent = "Dashboard-Server nicht erreichbar";
+  }
+}
+
+async function restartVm(){
+  if (vmRestarting) return;
+  vmRestarting = true;
+  $("vmRestart").disabled = true;
+  $("vmRestart").textContent = "↻ startet neu …";
+  setVmHead("warn", "VM startet neu …");
+  $("vmMeta").textContent = "Neustart läuft, 30–60 s …";
+  try {
+    const r = await fetch("/api/vm/restart", {method: "POST", cache: "no-store"});
+    const j = await r.json();
+    renderVm(j);
+    if (!j.ok) alert("Neustart fehlgeschlagen:\n" + (j.error || "unbekannter Fehler"));
+  } catch (e) {
+    alert("Neustart fehlgeschlagen:\n" + e);
+  } finally {
+    vmRestarting = false;
+    $("vmRestart").disabled = false;
+    $("vmRestart").innerHTML = '↻ Neu starten <span class="muted">(30–60 s)</span>';
+  }
+  setTimeout(() => { refreshVm(); setFrameSrc(true, true); }, 900);
+}
+
+$("vmRestart").addEventListener("click", restartVm);
+
+async function vmAction(path, label){
+  try {
+    const r = await fetch(path, {method: "POST", cache: "no-store"});
+    const j = await r.json();
+    renderVm(j);
+    await refreshHealth();
+    if (!j.ok) alert(label + " fehlgeschlagen:\n" + (j.error || "unbekannter Fehler"));
+  } catch (e) {
+    alert(label + " fehlgeschlagen:\n" + e);
+  }
+  setTimeout(refreshVm, 700);
+}
+$("vmStart").addEventListener("click", () => vmAction("/api/vm/start", "Start"));
+$("vmStop").addEventListener("click", () => vmAction("/api/vm/stop", "Stop"));
+$("vmHealthLog").addEventListener("click", () => {
+  const d = document.querySelector("details.serial");
+  if (d) { d.open = true; d.scrollIntoView({behavior:"smooth", block:"center"}); }
+});
+$("vmFullscreen").addEventListener("click", async () => {
+  const el = $("vmFrame");
+  try {
+    if (!document.fullscreenElement) await el.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch (e) {
+    alert("Vollbild nicht verfügbar:\n" + e);
+  }
+});
+
+/* ---- release download ---------------------------------------------- */
+let releaseShaValue = "";
+function releaseSize(n){
+  if (!Number(n) || n <= 0) return "—";
+  if (n >= 1024 * 1024) {
+    const mib = n / (1024 * 1024);
+    return (Number.isInteger(mib) ? mib : mib.toFixed(1)) + " MiB";
+  }
+  if (n >= 1024) return Math.round(n / 1024) + " KiB";
+  return n + " B";
+}
+async function releaseHead(url){
+  try {
+    const r = await fetch(url, {method: "HEAD", cache: "no-store"});
+    if (!r.ok) return null;
+    return Number(r.headers.get("Content-Length") || 0);
+  } catch (_) { return null; }
+}
+function releaseDisable(el, text, href){
+  el.textContent = text;
+  el.removeAttribute("href");
+  el.classList.add("disabled");
+  el.setAttribute("aria-disabled", "true");
+  if (href) el.dataset.href = href;
+}
+function releaseEnable(el, text, href){
+  el.textContent = text;
+  el.href = href;
+  el.classList.remove("disabled");
+  el.removeAttribute("aria-disabled");
+}
+async function refreshRelease(){
+  const btn = $("releaseDownload"), sha = $("releaseSha");
+  const manifest = $("releaseManifest"), utmManifest = $("releaseUtmManifest");
+  const utmBtn = $("releaseUtm"), qemuBtn = $("releaseQemu");
+  const utmSha = $("releaseUtmSha"), qemuSha = $("releaseQemuSha");
+  const espSize = await releaseHead("/download/rkos-esp.img");
+  if (espSize !== null) {
+    releaseEnable(btn, `⬇ rkos-Image herunterladen (${releaseSize(espSize)})`, "/download/rkos-esp.img");
+    try {
+      const sr = await fetch("/download/rkos-esp.img.sha256", {cache: "no-store"});
+      if (!sr.ok) throw new Error("HTTP " + sr.status);
+      releaseShaValue = (await sr.text()).trim().split(/\s+/)[0] || "";
+      sha.textContent = "SHA256: " + releaseShaValue;
+      sha.title = releaseShaValue;
+    } catch (_) {
+      sha.textContent = "SHA256: —";
+    }
+    manifest.classList.remove("disabled");
+  } else {
+    releaseDisable(btn, "Image noch nicht gebaut", "/download/rkos-esp.img");
+    sha.textContent = "SHA256: —";
+    sha.title = "";
+    manifest.classList.add("disabled");
+  }
+
+  const utmSize = await releaseHead("/download/rkos.utm.zip");
+  if (utmSize !== null) {
+    releaseEnable(utmBtn, `⬇ UTM-Paket (${releaseSize(utmSize)})`, "/download/rkos.utm.zip");
+    utmManifest.classList.remove("disabled");
+  } else {
+    releaseDisable(utmBtn, "UTM-Paket noch nicht gebaut", "/download/rkos.utm.zip");
+    utmSha.textContent = "UTM SHA256: —";
+    utmManifest.classList.add("disabled");
+  }
+  const qemuSize = await releaseHead("/download/rkos-qemu-mac.zip");
+  if (qemuSize !== null) {
+    releaseEnable(qemuBtn, `⬇ QEMU-macOS-Fallback (${releaseSize(qemuSize)})`, "/download/rkos-qemu-mac.zip");
+  } else {
+    releaseDisable(qemuBtn, "QEMU-Fallback noch nicht gebaut", "/download/rkos-qemu-mac.zip");
+    qemuSha.textContent = "QEMU SHA256: —";
+  }
+  if (utmSize !== null || qemuSize !== null) {
+    try {
+      const mr = await fetch("/download/UTM-MANIFEST.txt", {cache: "no-store"});
+      if (mr.ok) {
+        const text = await mr.text();
+        const get = (name) => {
+          const m = text.match(new RegExp(name.replace(/[.]/g, "\\.") + "[^\\n]*sha256=([0-9a-f]{64})"));
+          return m ? m[1] : "";
+        };
+        const uh = get("rkos.utm.zip");
+        const qh = get("rkos-qemu-mac.zip");
+        if (uh) { utmSha.textContent = "UTM SHA256: " + uh; utmSha.title = uh; }
+        if (qh) { qemuSha.textContent = "QEMU SHA256: " + qh; qemuSha.title = qh; }
+      }
+    } catch (_) {}
+  }
+}
+/* ---- screenshot fallback ------------------------------------------- */
+let screenUrl = null;
+async function refreshScreen(){
+  try {
+    const r = await fetch("/screen.png?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) { $("screenInfo").textContent = "kein Bildschirmabbild (Boot läuft)"; return; }
+    const blob = await r.blob();
+    if (blob.size < 100) return;
+    const url = URL.createObjectURL(blob);
+    const img = $("screen");
+    img.src = url;
+    if (screenUrl) URL.revokeObjectURL(screenUrl);
+    screenUrl = url;
+    $("screenInfo").textContent = "Screenshot · " + new Date().toLocaleTimeString("de-DE");
+  } catch (_) {}
+}
+
+$("showRetired").addEventListener("change", () => {
+  document.body.classList.toggle("show-retired", $("showRetired").checked);
+  renderAgents(lastAgents);
+});
+
+connect();
+refreshVm();
+setInterval(refreshVm, 3000);
+refreshRelease();
+setInterval(refreshRelease, 15000);
+refreshScreen();
+setInterval(refreshScreen, 4000);
+</script>
+</body>
+</html>

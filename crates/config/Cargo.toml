@@ -1,0 +1,15 @@
+[package]
+name = "rkos-config"
+version = "0.1.0"
+edition = "2021"
+description = "Persistent key=value settings for rkos (kernel apps, shell, desktop)"
+
+# Standalone workspace like the other rkos crates: host tests run with a plain
+# `cargo test`, the library itself is `no_std` + `alloc` and has no
+# dependencies at all.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]

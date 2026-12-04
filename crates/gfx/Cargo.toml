@@ -1,0 +1,21 @@
+[package]
+name = "rkos-gfx"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free 2D framebuffer graphics for rkos (no_std + alloc)"
+license = "MIT"
+
+# Standalone build (like crates/terminal, crates/kernel/...): the root
+# workspace only owns crates/common.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+libm = "0.2"
+ab_glyph = { version = "0.2", default-features = false, features = ["libm"] }
+ttf-parser = { version = "0.25", default-features = false, features = ["no-std-float"] }
+ab_glyph_rasterizer = { version = "0.1", default-features = false, features = ["libm"] }
+
+[dev-dependencies]

@@ -1,0 +1,10 @@
+[package]
+name = "rkos-pci"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal PCIe ECAM enumeration for the rkos kernel"
+
+[lib]
+path = "src/lib.rs"
+
+[workspace]

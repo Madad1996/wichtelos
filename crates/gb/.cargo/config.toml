@@ -1,0 +1,3 @@
+# The core has no external dependencies; keep builds offline and reproducible.
+[net]
+offline = true

@@ -1,0 +1,11 @@
+[package]
+name = "rkos-std-fs-demo"
+version = "0.1.0"
+edition = "2021"
+description = "std::fs QEMU demo for the rkos std port"
+
+[workspace]
+
+[[bin]]
+name = "std-fs-demo"
+path = "src/main.rs"

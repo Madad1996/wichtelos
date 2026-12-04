@@ -1,0 +1,96 @@
+UEFI firmware (version  built at 14:11:34 on Dec  2 2026)
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;031;100t[2J[001;001HBdsDxe: loading Boot0002 "UEFI Non-Block Boot Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+BdsDxe: starting Boot0002 "UEFI Non-Block Boot Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+[2J[001;001H
+  rkos bootloader: Boot-Menue
+  System-Paket: \EFI\BOOT\system.rkos
+  [k] Kernel starten (Standard, 5 s)
+  [t] UEFI-Terminal
+
+[boot] bootloader: handover start
+[boot] bootloader: uefi image base=0x45699000 size=0x2c000 end=0x456c5000
+[boot] bootloader: kernel file 655400 bytes
+[boot] bootloader: elf ok entry=0x40200000 segments=3 phnum=6
+[boot] bootloader: allocate 0x40200000..0x40270130 code ok pages=113
+[boot] bootloader: allocate 0x40271000..0x40275840 data ok pages=5
+[boot] bootloader: allocate 0x40276000..0x42b03000 data ok pages=10381
+[boot] bootloader: segments copied, bss zeroed
+[boot] bootloader: kernel loaded base=0x40200000 size=0x2903000 end=0x42b03000
+[boot] bootloader: entry 0x40200000 first_insn=0xd5034fdf
+[boot] bootloader: sysreg el=1 sctlr=0x30d0198d ctr=0x8444c004 midr=0x411fd070 cntfrq=62500000
+[boot] bootloader: el=1 (no drop)
+[boot] bootloader: package @0x45587000 size=0x88de0 (RKP1)
+[boot] bootloader: package base=0x45587000 size=0x88de0
+System-Paket: system.rkos loaded below 0x50000000
+[boot] bootloader: bootinfo @0x456e9000 memregions=87 fb=800x600 fb_base=0x45e90000
+[boot] bootloader: trampoline @0x42c00000 mode=mmu-on (default) code=208B bootinfo=0x456e9000 entry=0x40200000
+[boot] bootloader: cache clean kernel=0x40200000+0x2903000 package=0x45587000+0x88de0 bootinfo=0x456e9000 trampoline=0x42c00000
+[boot] bootloader: cache clean done
+[boot] bootloader: exit_boot_services try=1 map=4272B desc=48 key=0x467
+[boot] bootloader: exit_boot_services -> Ok
+[boot] bootloader: post-ebs cache clean bootinfo=0x456e9000
+[boot] bootloader: jump via trampoline=0x42c00000 entry=0x40200000 bootinfo=0x456e9000
+K
+rkos kernel: boot OK (bare metal aarch64, EL1)
+rkos kernel: boot_info=0x456e9000
+timer: 62500000 Hz (62 MHz)
+rkos kernel: BootInfo v3 kernel=0x40200000 size=0x2903000 memregions=87
+MMU: 4-Level aktiv, 48-bit VA, 4 KiB Granularitaet, IPS=40 bit, MAIR=0xff
+MMU: TTBR0=0x0000000040a82000 (identity) TTBR1=0x0000000040a83000 (high half 0xffff000000000000)
+MMU: RAM 0x40000000..0x13fe00000 (4094 MiB, 2048 Sections a 2 MiB, 4 L2-Tabellen), Normal WBWA
+MMU: device Sections: GICD/GICC=0x8000000 PL011/RTC=0x9000000 virtio-mmio=0xa000000 PCIe MMIO=0x10000000 PCIe ECAM (legacy)=0x3f000000 PCIe ECAM (high)=0x4010000000 (Device-nGnRnE)
+MMU: BootInfo memory map: 87 Regionen (74 nutzbar), nutzbar 4043 MiB
+MMU:   0x0040000000..0x0040200000 Conventional
+MMU:   0x0040200000..0x0040271000 Kernel
+MMU:   0x0040271000..0x0042b03000 Kernel
+MMU:   0x0042b03000..0x0044000000 Conventional
+MMU:   0x0044000000..0x0044020000 BootServices
+MMU:   0x0044020000..0x0045587000 Conventional
+MMU:   0x0045587000..0x004560fde0 Reserved
+MMU:   0x004560fde0..0x0045610000 BootServices
+MMU:   ... 79 weitere Regionen
+MMU: walk(0x40200000) -> pa=0x40200000 L2 Section
+MMU: Tabellen: 9 von 128 Pool-Tabellen benutzt (512 KiB)
+rkos kernel: MMU enabled (identity map, 9 tables)
+rkos kernel: BootInfo kernel_base=0x40200000 kernel_size=0x2903000 memregions=87
+rkos kernel: framebuffer base=0x45e90000 size=0x300000 800x600 stride=800
+clock: PL031 @0x9010000, epoch=1796319795 (1796319795 s seit 1970)
+heap: Box/Vec(1000)/format OK - free 20480 KiB -> 20480 KiB (1 Bloecke), used 0 KiB
+gic: GICv2 distributor 0x8000000, cpu interface 0x8010000, timer PPI 27
+timer: 100 Hz IRQ (period 625000 ticks), CNTV PPI 27
+watchdog: 100 Hz Timer-IRQ aktiv, Heartbeat-Timeout 3000 ms
+module: /modules/fat32.ko fehlt, fat32 nicht geladen
+proc: System-Paket geoeffnet (560608 Bytes)
+vfs: system package mounted as overlay
+proc: /dev/fb0 1024x768 stride=1024 format=0 pa=0x40298000
+proc: /dev/input0 unavailable (keyboard=no, pointer=no)
+proc: /dev/snd not available
+proc: start /system/start
+proc: exec /system/start (162544 bytes, entry=0x215ed8, sp=0x3efffffe50, de=true)
+proc: loaded /system/start as pid 1 (while-blocking scheduling)
+STD-FS-DEMO start
+motd: rkos 0.2.0 - std::fs Demo (std-fs-demo)
+tmp roundtrip: ok
+apps: ["hello"]
+metadata: Unsupported (known kernel gap)
+mkdirat: Unsupported (known kernel gap)
+STD-FS-DEMO OK
+proc: /system/start (pid 1) exit code 0
+proc: /system/start beendet
+proc: test OK
+start: /system/start exited, falling back to the UART emergency shell
+rkos> shell ready (terminal prompt is rkos:/>)
+
+  ####   #   #   ####   ####     OS        : rkos 0.2.0 (kernel)
+  #   #  #  #   #   #  #         Kernel    : unknown
+  ####   ###    #   #   ###      Arch      : aarch64 (ARMv8-A)
+  # #    #  #   #   #      #     CPU       : unknown
+  #  #   #   #  ####   ####      EL        : EL1
+                                 Features  : -
+                                 Uptime    : 5.421 s
+                                 Terminal  : unknown
+                                 FS        : RAMFS 3 Dateien / Verzeichnisse, 0 B belegt
+
+  Tipp: 'help' zeigt alle Kommandos.
+
+rkos:/> 

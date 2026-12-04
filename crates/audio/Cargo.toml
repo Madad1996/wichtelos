@@ -1,0 +1,10 @@
+[package]
+name = "rkos-audio"
+version = "0.1.0"
+edition = "2021"
+description = "no_std software mixer and system sounds for rkos"
+
+[lib]
+path = "src/lib.rs"
+
+[workspace]

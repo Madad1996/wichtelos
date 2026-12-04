@@ -1,0 +1,16 @@
+[package]
+name = "rkos-theme"
+version = "0.1.0"
+edition = "2021"
+description = "Orchis-inspired Material theme for rkos: palette, radii, accent and theme names (no_std, no DE/kernel dependency)"
+
+[workspace]
+
+[lib]
+name = "rkos_theme"
+path = "src/lib.rs"
+
+[dependencies]
+# Serialisation + labels of the theme names live in rkos-config (no deps).
+rkos-config = { path = "../config" }
+rkos-gfx = { path = "../gfx" }

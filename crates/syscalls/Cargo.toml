@@ -1,0 +1,17 @@
+[package]
+name = "rkos-syscalls"
+version = "0.1.0"
+edition = "2021"
+description = "Linux syscall table for the rkos compatibility layer (memory + basic syscalls)"
+
+# Own workspace (like every other rkos crate): the crate is developed and
+# tested with `cargo test` on the host. The kernel later links it into its own
+# workspace/target; no `.cargo/config.toml` is added on purpose so the host
+# target stays the default here.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-linux-abi = { path = "../linux-abi" }

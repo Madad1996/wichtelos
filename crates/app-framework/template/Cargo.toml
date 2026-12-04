@@ -1,0 +1,13 @@
+[package]
+name = "rkos-app-__NAME__"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[[bin]]
+name = "__NAME__"
+path = "src/main.rs"
+
+[dependencies]
+rkos-app = { path = "../../app-framework", features = ["runtime"] }

@@ -1,0 +1,7 @@
+#!/bin/bash
+# qemu-system-aarch64 wrapper using the extracted local QEMU install.
+# No root, no system packages required.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export LD_LIBRARY_PATH="$HERE/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$HERE/qemu-system-aarch64" -L "$HERE/qemu-data" "$@"

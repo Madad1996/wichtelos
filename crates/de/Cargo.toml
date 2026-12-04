@@ -1,0 +1,27 @@
+[package]
+name = "rkos-de"
+version = "0.1.0"
+edition = "2021"
+description = "Simple desktop environment for rkos: window manager, taskbar, apps"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-gfx = { path = "../gfx" }
+rkos-compositor = { path = "../compositor" }
+rkos-log = { path = "../log" }
+rkos-terminal = { path = "../terminal" }
+rkos-theme = { path = "../theme" }
+rkos-image = { path = "../image" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+
+[dev-dependencies]
+rkos-app-terminal = { path = "../apps/terminal" }
+rkos-app-sysinfo = { path = "../apps/sysinfo" }
+rkos-app-files = { path = "../apps/files" }

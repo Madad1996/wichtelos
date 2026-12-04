@@ -1,0 +1,5 @@
+std-hello: hello from std
+std-hello: Vec len = 5
+std-hello: String = rkos std port M1
+std-hello: args = 1 ["/system/start"]
+std-hello: allocator ok

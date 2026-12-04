@@ -1,0 +1,16 @@
+[package]
+name = "rkos-std-net-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Standalone workspace: built with the private std toolchain produced by
+# `scripts/build-std.sh` (`-Z build-std=std,panic_abort --target aarch64-rkos`).
+[workspace]
+
+[[bin]]
+name = "std-net-probe"
+path = "src/main.rs"
+
+[profile.release]
+panic = "abort"

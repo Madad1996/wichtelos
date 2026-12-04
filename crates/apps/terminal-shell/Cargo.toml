@@ -1,0 +1,31 @@
+[package]
+name = "rkos-terminal-shell"
+version = "0.1.0"
+edition = "2021"
+description = "Terminal as a real EL0 process: surface-client window + VFS-backed shell"
+
+[workspace]
+
+[lib]
+name = "rkos_terminal_shell"
+path = "src/lib.rs"
+
+[[bin]]
+name = "terminal"
+path = "src/main.rs"
+required-features = ["sys"]
+
+[features]
+default = []
+# Freestanding EL0 binary (AArch64). Host builds only test the library parts.
+sys = []
+
+[dependencies]
+rkos-app-terminal = { path = "../terminal" }
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-surface-client = { path = "../../surface-client" }
+rkos-terminal = { path = "../../terminal" }
+
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+rkos-linux-abi = { path = "../../linux-abi" }

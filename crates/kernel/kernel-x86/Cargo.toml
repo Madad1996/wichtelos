@@ -1,0 +1,28 @@
+[package]
+name = "rkos-kernel-x86"
+version = "0.1.0"
+edition = "2021"
+description = "rkos bare-metal x86_64 kernel (M1: UEFI handoff, paging, serial, GOP screen)"
+
+[workspace]
+
+[[bin]]
+name = "rkos-kernel-x86"
+path = "src/main.rs"
+
+[dependencies]
+rkos-common = { path = "../../common" }
+
+[features]
+default = []
+# Boot into a deliberate #UD and verify the IDT exception handler (manual test).
+selftest-exception = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+panic = "abort"

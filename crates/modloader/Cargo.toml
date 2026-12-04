@@ -1,0 +1,23 @@
+[package]
+name = "rkos-modloader"
+version = "0.1.0"
+edition = "2021"
+description = "ELF loader and ABI adapter for rkos app binaries (core kernel module)"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-app-abi = { path = "../app-abi" }
+rkos-de = { path = "../de" }
+rkos-gfx = { path = "../gfx" }
+rkos-terminal = { path = "../terminal" }
+
+# The MMU mapping hooks only exist on the bare-metal target. Host builds run
+# the pure ELF-parser tests without dragging in AArch64 system-register code.
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+rkos-mm = { path = "../mm" }
+# Only the bare-metal loader maps memory and logs failures.
+rkos-log = { path = "../log" }

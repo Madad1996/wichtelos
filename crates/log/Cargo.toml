@@ -1,0 +1,10 @@
+[package]
+name = "rkos-log"
+version = "0.1.0"
+edition = "2021"
+description = "Tiny log sink shared by all rkos components (installed once by the kernel)"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"

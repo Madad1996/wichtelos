@@ -1,0 +1,10 @@
+[package]
+name = "rkos-linux-abi"
+version = "0.1.0"
+edition = "2021"
+description = "Shared Linux ABI definitions for the rkos Linux compatibility layer"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"

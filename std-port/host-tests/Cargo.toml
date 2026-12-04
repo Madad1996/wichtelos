@@ -1,0 +1,20 @@
+[package]
+name = "rkos-std-host-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Standalone workspace: the crate only exists to include the PAL helper files
+# from `../patches` and run their `#[cfg(test)]` tests on the host.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+
+[features]
+default = ["host-tests"]
+host-tests = []
+
+[dependencies]
+rkos-sys = { path = "../../crates/rkos-sys" }

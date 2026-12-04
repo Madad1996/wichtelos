@@ -1,0 +1,17 @@
+[package]
+name = "rkos-app-rt"
+version = "0.1.0"
+edition = "2021"
+description = "Freestanding runtime glue for rkos app ELF binaries (ABI adapters, bump allocator, export macro)"
+
+# Standalone workspace: only the three app binaries (and tests) use this crate.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-app-abi = { path = "../../app-abi", features = ["bump-alloc"] }
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }

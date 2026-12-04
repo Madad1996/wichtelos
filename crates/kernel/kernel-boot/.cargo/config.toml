@@ -1,0 +1,9 @@
+[build]
+target = "aarch64-unknown-none"
+
+[target.aarch64-unknown-none]
+rustflags = [
+  "-C", "link-arg=-Tboot.ld",
+  "-C", "link-arg=-zmax-page-size=4096",
+  "-C", "link-arg=--no-rosegment",
+]

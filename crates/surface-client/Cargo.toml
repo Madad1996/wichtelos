@@ -1,0 +1,17 @@
+[package]
+name = "rkos-surface-client"
+version = "0.1.0"
+edition = "2021"
+description = "Mini surface protocol client for rkos userland apps (no_std, no kernel)"
+
+[workspace]
+
+[lib]
+name = "rkos_surface_client"
+path = "src/lib.rs"
+
+[dependencies]
+rkos-gfx = { path = "../gfx" }
+
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+rkos-linux-abi = { path = "../linux-abi" }

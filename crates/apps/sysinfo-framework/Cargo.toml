@@ -1,0 +1,15 @@
+[package]
+name = "rkos-app-sysinfo-framework"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[[bin]]
+name = "sysinfo"
+path = "src/main.rs"
+
+[dependencies]
+rkos-app = { path = "../../app-framework", features = ["runtime"] }
+rkos-app-sysinfo = { path = "../sysinfo" }
+rkos-de = { path = "../../de" }

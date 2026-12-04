@@ -1,0 +1,11 @@
+[package]
+name = "rkos-std-probe"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal std binary that verifies the rkos std PAL links"
+
+[workspace]
+
+[[bin]]
+name = "std-probe"
+path = "src/main.rs"

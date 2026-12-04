@@ -1,0 +1,23 @@
+[package]
+name = "rkos-drivers"
+version = "0.1.0"
+edition = "2021"
+description = "Device drivers: PL011 UART, fw_cfg/ramfb, virtio-mmio, virtio-input"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-common = { path = "../common" }
+rkos-arch = { path = "../arch" }
+rkos-mm = { path = "../mm" }
+rkos-log = { path = "../log" }
+rkos-terminal = { path = "../terminal" }
+
+[features]
+# Boot-time virtio-net ARP self-test (test kernels only).
+net-selftest = []
+# Use the EL1 physical timer (CNTP/PPI 30) instead of the virtual timer.
+timer-physical = ["rkos-arch/timer-physical"]

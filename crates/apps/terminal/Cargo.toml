@@ -1,0 +1,32 @@
+[package]
+name = "rkos-app-terminal"
+version = "0.1.0"
+edition = "2021"
+description = "rkos desktop terminal: shell in a text grid (library + loadable app binary)"
+
+# Standalone workspace: the library is linked into the kernel (fallback) and
+# the `terminal` binary is the loadable app image.
+[workspace]
+
+[lib]
+name = "rkos_app_terminal"
+path = "src/lib.rs"
+
+[[bin]]
+name = "terminal"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = []
+# Build the freestanding ELF app binary (pulls in the ABI runtime + allocator).
+app = ["dep:rkos-app-rt"]
+
+[dependencies]
+rkos-app-abi = { path = "../../app-abi" }
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-initramfs = { path = "../../initramfs" }
+rkos-terminal = { path = "../../terminal" }
+rkos-linux-abi = { path = "../../linux-abi" }
+rkos-app-rt = { path = "../rt", optional = true }

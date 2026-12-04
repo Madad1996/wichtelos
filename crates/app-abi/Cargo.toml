@@ -1,0 +1,18 @@
+[package]
+name = "rkos-app-abi"
+version = "0.1.0"
+edition = "2021"
+description = "Stable C ABI between the rkos kernel and loadable ELF app binaries"
+
+# Standalone build like the other platform crates: the root workspace only
+# owns crates/common.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+# Provides the static bump allocator used by the freestanding app binaries.
+# Only the app binaries enable this; the kernel links the pure ABI types.
+bump-alloc = []

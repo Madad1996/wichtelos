@@ -1,0 +1,18 @@
+[package]
+name = "rkos-bootsplash"
+version = "0.1.0"
+edition = "2021"
+description = "Boot splash with logo, boot stages and progress bar for rkos (no_std)"
+license = "MIT"
+build = "build.rs"
+
+# Standalone build (like crates/gfx, crates/compositor, crates/kernel/...): the
+# root workspace only owns crates/common.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-gfx = { path = "../gfx" }
+rkos-log = { path = "../log" }

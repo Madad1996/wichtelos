@@ -1,0 +1,20 @@
+[package]
+name = "rkos-app-gb-framework"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[[bin]]
+name = "gb"
+path = "src/main.rs"
+[dependencies]
+rkos-log = { path = "../../log" }
+rkos-app = { path = "../../app-framework", features = ["runtime", "heap-16m"] }
+rkos-app-gb = { path = "../gb" }
+rkos-de = { path = "../../de" }
+rkos-linux-abi = { path = "../../linux-abi" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

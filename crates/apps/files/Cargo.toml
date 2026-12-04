@@ -1,0 +1,26 @@
+[package]
+name = "rkos-app-files"
+version = "0.1.0"
+edition = "2021"
+description = "rkos files app: RAMFS browser with text preview (library + loadable app binary)"
+
+[workspace]
+
+[lib]
+name = "rkos_app_files"
+path = "src/lib.rs"
+
+[[bin]]
+name = "files"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = []
+app = ["dep:rkos-app-rt"]
+
+[dependencies]
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }
+rkos-app-rt = { path = "../rt", optional = true }

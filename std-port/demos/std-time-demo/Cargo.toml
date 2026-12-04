@@ -1,0 +1,11 @@
+[package]
+name = "std-time-demo"
+version = "0.1.0"
+edition = "2021"
+description = "QEMU proof: std Instant/SystemTime + Command/pipe child on rkos"
+
+[workspace]
+
+[[bin]]
+name = "std-time-demo"
+path = "src/main.rs"

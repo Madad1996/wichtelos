@@ -1,0 +1,14 @@
+[package]
+name = "rkos-surface"
+version = "0.1.0"
+edition = "2021"
+description = "rkos mini-surface protocol: wire format, surface registry, damage tracking and client API"
+
+[workspace]
+
+[lib]
+name = "rkos_surface"
+path = "src/lib.rs"
+
+[dependencies]
+rkos-gfx = { path = "../gfx" }

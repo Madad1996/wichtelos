@@ -1,0 +1,8 @@
+[target.aarch64-rkos]
+rustflags = [
+  "-C", "link-arg=-Tlink.ld",
+  "-C", "link-arg=--entry=_start",
+  "-C", "link-arg=-zmax-page-size=4096",
+  "-C", "link-arg=--no-rosegment",
+  "-C", "link-arg=--build-id=none",
+]

@@ -1,0 +1,18 @@
+[package]
+name = "rkos-doom"
+version = "0.1.0"
+edition = "2021"
+description = "no_std Doom WAD parser, level loader and software renderer for rkos"
+license = "MIT"
+
+[workspace]
+
+[lib]
+name = "rkos_doom"
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]
+rkos-gfx = { path = "../gfx" }

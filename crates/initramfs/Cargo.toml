@@ -1,0 +1,18 @@
+[package]
+name = "rkos-initramfs"
+version = "0.1.0"
+edition = "2021"
+description = "POSIX ustar initramfs reader (kernel) and archive writer (host tool)"
+
+# Standalone workspace: the library is no_std (kernel), the `build` binary is a
+# normal host program.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "rkos-initramfs-build"
+path = "src/bin/build.rs"
+
+[dependencies]

@@ -1,0 +1,17 @@
+[package]
+name = "rkos-app-doom"
+version = "0.1.0"
+edition = "2021"
+description = "Doom (Freedoom shareware) for rkos: software renderer into a surface"
+
+[workspace]
+
+[[bin]]
+name = "doom"
+path = "src/main.rs"
+
+[dependencies]
+rkos-app = { path = "../../app-framework", features = ["runtime", "heap-16m"] }
+rkos-doom = { path = "../../doom" }
+rkos-audio = { path = "../../audio" }
+rkos-log = { path = "../../log" }

@@ -1,0 +1,38 @@
+[package]
+name = "rkos-net"
+version = "0.1.0"
+edition = "2021"
+description = "TCP/IP stack for rkos: smoltcp integration, virtio-net adapter, sockets"
+
+# Standalone workspace like the other platform crates. The default target is
+# aarch64-unknown-none (see .cargo/config.toml); host tests run with an
+# explicit --target override.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# Pinned exactly: the public API of smoltcp changes between minor releases.
+# no_std: default-features must stay off (default pulls in std/log/raw sockets).
+smoltcp = { version = "=0.14.0", default-features = false, features = [
+    "alloc",
+    "medium-ethernet",
+    "proto-ipv4",
+    "proto-dhcpv4",
+    "socket-tcp",
+    "socket-udp",
+    "socket-icmp",
+    "socket-dhcpv4",
+    "auto-icmp-echo-reply",
+] }
+
+# The concrete virtio-net driver is only compiled for the target; host tests
+# use smoltcp's Loopback / a virtual cable instead.
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+rkos-drivers = { path = "../drivers", optional = true }
+
+[features]
+default = []
+# Include the VirtioNet smoltcp adapter and `Network::new(virtio)`.
+virtio-net = ["dep:rkos-drivers"]

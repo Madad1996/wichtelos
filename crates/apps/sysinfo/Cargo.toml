@@ -1,0 +1,26 @@
+[package]
+name = "rkos-app-sysinfo"
+version = "0.1.0"
+edition = "2021"
+description = "rkos sysinfo app: fastfetch-style system overview (library + loadable app binary)"
+
+[workspace]
+
+[lib]
+name = "rkos_app_sysinfo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sysinfo"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = []
+app = ["dep:rkos-app-rt"]
+
+[dependencies]
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }
+rkos-app-rt = { path = "../rt", optional = true }

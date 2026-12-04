@@ -1,0 +1,22 @@
+[package]
+name = "rkos-pkg"
+version = "0.1.0"
+edition = "2021"
+description = "RKPK system package format (system.rkos) for rkos"
+
+# Standalone workspace; the library is no_std + alloc, the builder binary is a
+# host tool.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "rkos-pkg-build"
+path = "src/bin/build.rs"
+
+[[bin]]
+name = "rkpkg"
+path = "src/bin/rkpkg.rs"
+
+[dependencies]

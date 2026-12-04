@@ -1,0 +1,27 @@
+[package]
+name = "rkos-app-gb"
+version = "0.1.0"
+edition = "2021"
+description = "rkos Game Boy app: DMG emulator window (library + loadable app binary)"
+
+[workspace]
+
+[lib]
+name = "rkos_app_gb"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gb"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = []
+app = ["dep:rkos-app-rt"]
+
+[dependencies]
+rkos-gb = { path = "../../gb" }
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }
+rkos-app-rt = { path = "../rt", optional = true }

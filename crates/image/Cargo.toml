@@ -1,0 +1,27 @@
+[package]
+name = "rkos-image"
+version = "0.1.0"
+edition = "2021"
+description = "no_std image decoding (PNG/JPEG) and framebuffer scaling for rkos wallpapers"
+license = "MIT"
+
+# Standalone workspace like the other rkos crates: host tests run with a plain
+# `cargo test`, the library itself is `no_std` + `alloc`.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# Both decoders are `#![no_std]` + `alloc` when the default `std` feature is
+# disabled; zune-core provides the shared byte reader and options.
+zune-core = { version = "0.5", default-features = false }
+zune-jpeg = { version = "0.5", default-features = false }
+zune-png = { version = "0.5", default-features = false }
+
+[dev-dependencies]
+# Host-only PNG/JPEG encoders for round-trip tests; never part of the
+# freestanding DE or app builds.
+png = "0.17"
+jpeg-encoder = "0.6"
+crc32fast = "1"

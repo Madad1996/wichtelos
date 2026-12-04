@@ -1,0 +1,61 @@
+[package]
+name = "rkos-kernel-core"
+version = "0.1.0"
+edition = "2021"
+description = "rkos kernel core: boot, MMU, heap, exceptions, VFS and /system/start"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-abi = { path = "../../abi" }
+rkos-common = { path = "../../common" }
+rkos-arch = { path = "../../arch" }
+rkos-mm = { path = "../../mm" }
+rkos-drivers = { path = "../../drivers" }
+rkos-log = { path = "../../log" }
+rkos-pci = { path = "../../pci" }
+rkos-terminal = { path = "../../terminal" }
+rkos-pkg = { path = "../../pkg" }
+rkos-vfs = { path = "../../vfs" }
+rkos-linux-abi = { path = "../../linux-abi" }
+rkos-usermode = { path = "../../usermode" }
+rkos-syscalls = { path = "../../syscalls" }
+rkos-proc = { path = "../../proc" }
+rkos-module-abi = { path = "../../module-abi" }
+rkos-module-loader = { path = "../../module-loader" }
+# Network bring-up for the `net-selftest` feature: virtio-net -> smoltcp.
+# Optional so the normal Desktop kernel stays lean (docs/NETWORK.md §8).
+rkos-net = { path = "../../net", features = ["virtio-net"] }
+
+[features]
+default = []
+# Historical name kept for scripts/tests; the Linux ABI is always linked now.
+linux-abi = []
+# Verbose fd/syscall tracing (`proc: read/open/close/resume/rewind`).
+# Off in normal builds; the stale-args warning stays compiled in unconditionally.
+fd-trace = []
+# Framebuffer/desktop features were removed with the userland migration.
+fbcon-terminal = []
+gop-only = []
+gop-bartest = []
+splash-hold = []
+disk-selftest = []
+blk-selftest = []
+net-selftest = []
+watchdog-selftest = []
+sound-selftest = []
+usb-selftest = []
+timer-physical = ["rkos-drivers/timer-physical", "rkos-arch/timer-physical"]
+selftest-exception = []
+selftest-mmu = []
+selftest-bootinfo = []
+selftest-oom = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"

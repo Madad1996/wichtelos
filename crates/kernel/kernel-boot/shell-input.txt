@@ -1,0 +1,5 @@
+help
+version
+uname
+uptime
+echo hallo kernel

@@ -1,0 +1,14 @@
+[package]
+name = "rkos-app-files-framework"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[[bin]]
+name = "files"
+path = "src/main.rs"
+test = false
+[dependencies]
+rkos-app = { path = "../../app-framework", features = ["runtime"] }
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }

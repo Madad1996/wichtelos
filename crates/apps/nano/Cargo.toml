@@ -1,0 +1,29 @@
+[package]
+name = "rkos-app-nano"
+version = "0.1.0"
+edition = "2021"
+description = "rkos editor app: nano-like text editor (port of NanoRust, MIT)"
+
+# Standalone workspace like the other app crates: the library is host-testable,
+# the `nano` binary is the loadable ELF image.
+[workspace]
+
+[lib]
+name = "rkos_app_nano"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nano"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = []
+app = ["dep:rkos-app-rt"]
+
+[dependencies]
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }
+rkos-initramfs = { path = "../../initramfs" }
+rkos-app-rt = { path = "../rt", optional = true }

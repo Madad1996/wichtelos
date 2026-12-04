@@ -1,0 +1,13 @@
+[package]
+name = "rkos-hid"
+version = "0.1.0"
+edition = "2021"
+description = "HID boot-protocol report parsing (keyboard, tablet, mouse) without hardware dependencies"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-terminal = { path = "../terminal" }

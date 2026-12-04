@@ -1,0 +1,9 @@
+[target.aarch64-unknown-none]
+rustflags = [
+  "-C", "relocation-model=static",
+  "-C", "link-arg=-Tapp.ld",
+  "-C", "link-arg=--entry=rkos_app_exports",
+  "-C", "link-arg=-zmax-page-size=4096",
+  "-C", "link-arg=--no-rosegment",
+  "-C", "link-arg=--build-id=none",
+]

@@ -1,0 +1,27 @@
+[package]
+name = "rkos-usermode"
+version = "0.1.0"
+edition = "2021"
+description = "EL0 user-mode runner for rkos: user address space, ELF loader, SVC entry"
+
+# Standalone build like the other platform crates: the root workspace only
+# owns crates/common. The default target is aarch64-unknown-none (see
+# .cargo/config.toml); host tests run with an explicit --target override.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-linux-abi = { path = "../linux-abi" }
+rkos-log = { path = "../log" }
+
+# The MMU/arch crates contain AArch64 assembly and only compile for the target.
+# Host builds (unit/integration tests) leave them out and use the test
+# allocator from std for mock frames.
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+rkos-arch = { path = "../arch" }
+rkos-mm = { path = "../mm" }
+
+[features]
+default = []

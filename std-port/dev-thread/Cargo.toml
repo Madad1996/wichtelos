@@ -1,0 +1,16 @@
+[package]
+name = "rkos-thread-pal-dev"
+version = "0.1.0"
+edition = "2021"
+description = "Host test harness for the rkos std thread/sync/TLS PAL"
+publish = false
+
+# Standalone workspace: the crate includes the PAL source files verbatim with
+# `#[path]` shims so the *same* code that goes into libstd is tested on x86_64.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-sys = { path = "../../crates/rkos-sys" }

@@ -1,0 +1,16 @@
+[package]
+name = "rkos-compositor"
+version = "0.1.0"
+edition = "2021"
+description = "Double-buffered compositor with row-diff dirty rects for rkos (no_std + alloc)"
+license = "MIT"
+
+# Standalone build (like crates/gfx, crates/de, crates/kernel/...): the root
+# workspace only owns crates/common.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-gfx = { path = "../gfx" }

@@ -1,0 +1,13 @@
+[package]
+name = "rkos-module-loader"
+version = "0.1.0"
+edition = "2021"
+description = "Relocatable AArch64 ELF (ET_REL) loader for rkos kernel modules"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rkos-module-abi = { path = "../module-abi" }

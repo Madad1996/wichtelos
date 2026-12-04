@@ -1,0 +1,13 @@
+[package]
+name = "rkos-module-abi"
+version = "0.1.0"
+edition = "2021"
+description = "Stable ABI between the rkos kernel and loadable ET_REL kernel modules"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []

@@ -1,0 +1,30 @@
+[package]
+name = "rkos-app-settings"
+version = "0.1.0"
+edition = "2021"
+description = "rkos settings app: theme, accent, clock and timezone configuration"
+
+[workspace]
+
+[lib]
+name = "rkos_app_settings"
+path = "src/lib.rs"
+
+[[bin]]
+name = "settings"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = []
+app = ["dep:rkos-app-rt"]
+
+[dependencies]
+rkos-de = { path = "../../de" }
+rkos-gfx = { path = "../../gfx" }
+rkos-terminal = { path = "../../terminal" }
+rkos-theme = { path = "../../theme" }
+rkos-config = { path = "../../config" }
+rkos-surface-client = { path = "../../surface-client" }
+rkos-app-rt = { path = "../rt", optional = true }
+rkos-app = { path = "../../app-framework", features = ["runtime"] }

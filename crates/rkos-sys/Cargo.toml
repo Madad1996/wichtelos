@@ -1,0 +1,26 @@
+[package]
+name = "rkos-sys"
+version = "0.1.0"
+edition = "2021"
+description = "Freestanding Linux-ABI syscall wrappers for rkos EL0 programs (no libc)"
+license = "MIT"
+
+# Standalone workspace: this crate is linked with `std` when the std PAL is
+# built for `aarch64-rkos`, and used by host tests with the mock dispatcher.
+[workspace]
+
+[lib]
+name = "rkos_sys"
+path = "src/lib.rs"
+
+[features]
+default = []
+# Force the mock syscall dispatcher even on aarch64 (used by host-side tests
+# that want to exercise the wrappers without a kernel).
+mock = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

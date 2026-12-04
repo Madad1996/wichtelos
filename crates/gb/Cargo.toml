@@ -1,0 +1,18 @@
+[package]
+name = "rkos-gb"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free Game Boy (DMG) emulator core for rkos (no_std + alloc)"
+license = "MIT"
+
+# Standalone workspace: no external crates, no crates.io dependencies.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true

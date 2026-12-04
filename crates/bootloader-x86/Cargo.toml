@@ -1,0 +1,21 @@
+[package]
+name = "rkos-bootloader-x86"
+version = "0.1.0"
+edition = "2021"
+description = "rkos UEFI bootloader for x86_64 (M1)"
+
+[workspace]
+
+[[bin]]
+name = "rkos-bootloader-x86"
+path = "src/main.rs"
+
+[dependencies]
+rkos-common = { path = "../common" }
+uefi = { version = "0.41", features = ["alloc", "global_allocator", "logger"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
